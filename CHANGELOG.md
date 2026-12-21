@@ -2,6 +2,39 @@
 
 所有關於 OpenCC for EmEditor 巨集的重大變更與更新都會記錄於此文件中。
 
+## [v0.46.0] - Native C++ EmEditor 原生外掛雙棲架構與 MSVC 自動化建置 2026-12-21
+
+* **新增：原生 64 位元外掛與雙棲轉換架構 (Native C++ Plugin & Dual-Engine Architecture)**
+新增基於 EmEditor Plug-in SDK v26.5.0（C++17）的 `BoostCVT_Plugin.dll`，大檔轉換改走行程內原生 Win32 多執行緒（`CreateThread`，無 `libwinpthread` 依賴）引擎，直接透過 `EE_GET_SEL_TEXTW` / `EE_INSERT_STRINGW` 讀寫文件記憶體，不再依賴 `BoostCVT.jsee`、不啟動 PowerShell／.NET 且零剪貼簿接觸。轉換 1GB 文字檔，可在 3 秒內完成。
+
+* **優化：T2S.jsee 無痛分流呼叫與平滑降級 (Seamless Routing & Graceful Fallback)**
+僅更新 `T2S.jsee` 分流呼叫點（其餘詞庫、註解與邏輯零更動）。大檔轉換（`wParam = 1`）優先呼叫原生外掛，未掛載或錯誤時自動降級回舊版流程；外部詞典載入（`wParam = 2`）優先由外掛處理，無較新詞典且未開結巴時直接零剪貼簿回傳，有更新或結巴模式才寫入 9 區塊 `|||BLOCK_SEP|||` 並自動還原剪貼簿。
+
+* **優化：GitHub Actions MSVC 雲端建置與體積瘦身 (MSVC CI Build & Size Optimization)**
+新增 `.github/workflows/build-msvc.yml`，透過 GitHub 官方 `windows-latest` 以 MSVC x64 `/O2 /MD /GL /LTCG` 建置並修正 `BoostCVT_Core.hpp` 的執行緒回呼相容性。檔案體積由 MinGW-w64 靜態版 446 KB／MSVC `/MT` 428.5 KB 瘦身至 260 KB，VirusTotal 掃描 0/68 全數通過。
+
+* **開發說明**
+本版 C++ EmEditor 原生外掛方案，完全由 Antigravity Gemini Neon 與 Github 自動產生。需於 EmEditor「外掛程式 → 自訂外掛程式」加入 `BoostCVT_Plugin.dll` 啟用加速；MSVC `/MD` 版若於全新 Windows 環境無法載入，安裝 Microsoft Visual C++ 2015–2022 Redistributable (x64) 即可。
+
+<img width="1172" height="247" alt="image" src="https://github.com/user-attachments/assets/a6d93294-519d-46d4-b73b-f118cb7c5c5a" />
+
+<img width="1440" height="810" alt="image" src="https://github.com/user-attachments/assets/5c658dab-075c-4dd7-a620-2b3ff6b6724d" />
+
+## [v0.45.1] - BoostCVT 效能架構全面重構與結巴引擎深度加速 2026-12-02
+
+* **優化：L2 單字扁平查表、L1 前瞻遮罩與原生剪貼簿零中繼平行 I/O (Flat Lookup Table & Zero-Buffer Parallel Clipboard I/O)**
+為 65,536 個 BMP 字元建立單一扁平 `int[]` 查表並編碼高頻字 L1 前瞻遮罩，併入相容字惰性觸發旗標，大幅減少 Trie 走訪與 99.9% 無效預掃描；同時改採多執行緒平行讀取與直寫原生 `GlobalAlloc` 剪貼簿記憶體，消滅約 700MB 的中繼緩衝配置與二次複製。
+
+* **優化：語法邏輯預編譯與 JSEE 交接精簡 (Compiled ContextLogic & JSEE Overhead Reduction)**
+將 `ContextLogic` 規則預編譯為位元遮罩與開放定址雜湊表，搭配長度短路排序與零配置比對函式；`T2S.jsee` 與 `BoostCVT.jsee` 則透過傳遞既有字數（`txtlen`）、重用設定資料、改用 O(1) `sel.IsEmpty` 及將外部檢查移出迴圈，降低 COM 與啟動開銷。
+
+* **優化：結巴分詞 Trie 扁平化、HMM 零切割解析與純 OpenCC 查表 (Open-Addressing Trie & Zero-Split HMM Pipeline)**
+`TrieNode` 升級為 2 次冪開放定址雜湊表並多執行緒零鎖平行載入 58 萬詞典與預計算分數；HMM 改用零切割解析與靜態展開的 4 狀態 `RunViterbi`，並獨立建立 256KB 純 OpenCC 扁平查表直寫輸出，消滅 `StringBuilder` 配置與重複走樹。
+
+* **開發說明**
+本版 C# 架構重構、效能分析與最佳化方案，由 Antigravity Gemini Neon 完成。核心轉換邏輯、詞庫規則、取代結果與計數維持 100% 位元級一致，純粹從記憶體存取、快取親和性與演算法結構達成 C# 提速。
+
+
 ## [v0.44] - Trie 引擎強化、規則解析精簡與整體效能提升 2026-09-06
 
 * **優化：全 Trie 雙層 FastMask 加速架構 (Dual-Layer Trie FastMask Architecture)**
