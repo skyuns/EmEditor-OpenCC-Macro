@@ -20,12 +20,12 @@ jobs:
         with:
           arch: x64
 
-      - name: Compile resources and BoostCVT_Plugin.dll (MSVC /O2 /MT /GL /LTCG)
+      - name: Compile resources and BoostCVT_Plugin.dll (MSVC /O2 /MD /GL /LTCG)
         working-directory: plugin
         shell: cmd
         run: |
           rc.exe /nologo /fo BoostCVT_Plugin.res BoostCVT_Plugin.rc
-          cl.exe /nologo /O2 /std:c++17 /MT /EHsc /utf-8 /GL /W3 /LD ^
+          cl.exe /nologo /O2 /std:c++17 /MD /EHsc /utf-8 /GL /W3 /LD ^
             /DWIN32 /DNDEBUG /D_WINDOWS /D_USRDLL /D_UNICODE /DUNICODE /D_CRT_SECURE_NO_WARNINGS ^
             BoostCVT_Plugin.cpp BoostCVT_Plugin.res ^
             /link /LTCG /DEF:exports.def /OUT:BoostCVT_Plugin.dll user32.lib kernel32.lib
