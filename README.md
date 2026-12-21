@@ -51,6 +51,8 @@
 | **S2TWP.jsee** | `S2TWP.ico` | **大陸用語 ➔ 台灣用語**：維持繁體，僅校正用語。 / **大陆用语 ➔ 台湾用语**：维持繁体，仅校正用语。 |
 | **TW2SP.jsee** | `TW2SP.ico` | **台灣用語 ➔ 大陸用語**：維持繁體，僅校正用語。 / **台湾用语 ➔ 大陆用语**：维持繁体，仅校正用语。 |
 | **index.html** | 🌐 (Web) | **網頁轉換引擎**：免安裝跨平台，於瀏覽器直接模擬執行上述巨集邏輯與翻譯比對。不支援結巴分詞，上限約 2,500 萬個字元。 / **网页转换引擎**：免安装跨平台，于浏览器直接模拟执行上述宏逻辑与翻译对比。不支持结巴分词，上限约 2,500 万个字符。 |
+| **BoostCVT_Plugin.dll** (Recommended / Optional) | 內建圖示 (16×16 / 24×24) | **原生 C++ 外掛增壓引擎 (v0.46+)**：免剪貼簿、免 PowerShell、直接讀寫 EmEditor 文件記憶體並支援行程內多執行緒轉換與字典樹快取（亦同時負責讀取外部詞典與結巴組件，可取代 `BoostCVT.jsee`）。需放在與巨集相同目錄並於「外掛程式 → 自訂外掛程式」掛載啟用；若無此檔則自動降級回 `BoostCVT.exe/.dll` 或純 JS。 / **原生 C++ 插件增压引擎 (v0.46+)**：免剪贴板、免 PowerShell、直接读写 EmEditor 文档内存并支持进程内多线程转换与字典树缓存（亦同时负责读取外部词典与结巴组件，可取代 `BoostCVT.jsee`）。需放在与宏相同目录并于“插件 → 自定义插件”挂载启用；若无此文件则自动降级回 `BoostCVT.exe/.dll` 或纯 JS。 (**需 EmEditor v26.1+ / x64**) |
+| **plugin/** (C++17) | N/A | **原生外掛原始碼**：含 `BoostCVT_Plugin.cpp`、`BoostCVT_Core.hpp`、`BoostCVT_Plugin.rc`、`icon16.bmp`、`icon24.bmp`、`exports.def`、`plugin.h`、`build.sh`，搭配 GitHub Actions MSVC x64 (`/MD`) 自動編譯。 / **原生插件源码**：含 `BoostCVT_Plugin.cpp`、`BoostCVT_Core.hpp`、`BoostCVT_Plugin.rc`、`icon16.bmp`、`icon24.bmp`、`exports.def`、`plugin.h`、`build.sh`，搭配 GitHub Actions MSVC x64 (`/MD`) 自动编译。 |
 | **BoostCVT.exe / BoostCVT.dll** (Optional) | N/A  | **BoostCVT 增壓引擎 (Optional)**：處理超大型文本的快速轉換核心。若無下載或編譯此檔，系統會自動執行原本的純 JS 優化邏輯，不影響原功能。 / **BoostCVT 增压引擎 (Optional)**：处理超大型文本的快速转换核心。若无下载或编译此档，系统会自动执行原本的纯 JS 优化逻辑，不影响原功能。 (**需 EmEditor v26.1+**) |
 | **BoostCVT.cs** (C#) | N/A  | **增壓引擎原始碼**：BoostCVT 的 C# 原始程式碼，內含編譯指令與專案資訊，供開發者自行編譯或功能修改。 / **增压引擎源码**：BoostCVT 的 C# 原始源代码，内含编译指令与项目信息，供开发者自行编译或功能修改。 |
 | **BoostCVT.jsee**  (Optional) | N/A | **中介加速腳本**：負責讀取外部詞典與結巴組件，以及智慧分段 (Chunking) 並執行 EXE 或透過 PowerShell 呼叫 DLL 進行多執行緒增壓轉換。 / **中介加速脚本**：负责读取外部词典与结巴组件，以及智慧分段 (Chunking) 并执行 EXE 或通过 PowerShell 调用 DLL 进行多线程增压转换。 (**需 EmEditor v26.1+**)|
@@ -64,8 +66,9 @@ My Macros/ (巨集存放目錄)
 ├── S2T.jsee               <-- [主程式] 簡轉繁 (內建 OpenCC 核心詞庫)
 ├── TW2SP.jsee             <-- [主程式] 用語轉換：台灣 ➔ 大陸
 ├── S2TWP.jsee             <-- [主程式] 用語轉換：大陸 ➔ 台灣
-├── BoostCVT.jsee          <-- [中介] 橋接 C# 增壓引擎、外部詞典與結巴組件 (選配，JScript 環境)
-├── BoostCVT.exe           <-- [核心] C# 增壓引擎執行檔 (選配，支援多執行緒。編譯 BoostCVT.cs 所產生的執行檔)
+├── BoostCVT_Plugin.dll    <-- [主力] 原生 C++ EmEditor 外掛引擎 (推薦，免剪貼簿/免 PowerShell；需於 EmEditor 外掛介面掛載啟用)
+├── BoostCVT.jsee          <-- [備援] 橋接 C# 增壓引擎、外部詞典與結巴組件 (選配，JScript 環境)
+├── BoostCVT.exe           <-- [備援] C# 增壓引擎執行檔 (選配，支援多執行緒。編譯 BoostCVT.cs 所產生的執行檔)
 ├── BoostCVT.dll           <-- [備援] C# 增壓引擎 DLL (選配，支援多執行緒，適用於部分環境限制 EXE 執行的問題)
 │
 └── dictionary/            <-- 📂 [資料夾] 存放外部詞典與結巴組件 (主要來源: github.com/BYVoid/OpenCC)
@@ -111,14 +114,14 @@ My Macros/ (巨集存放目錄)
 | **opencc-1.4.2** | 命令行 (CLI) | 約 9 秒 | PR#1464，十幾年來最大的速度提升。 |
 | **OpenCC.NET.GUI** | 圖形介面批量轉換 | 3 分 50 秒 | 適合多檔案處理，單一檔案操作較繁瑣。 |
 
-註: 0.44 版，T2S/S2T.jsee + BoostCVT 使用 Turbo 模式，轉換 1GB 不到 5 秒。
-<img width="1300" height="52" alt="image" src="https://github.com/user-attachments/assets/152cfdaa-540a-4ae8-825a-29472dacf473" />
-<img width="1307" height="52" alt="image" src="https://github.com/user-attachments/assets/7edcffc0-d4a2-4e04-aae0-2eaad7c3af4f" />
 
+註: 0.46 版，T2S/S2T.jsee + BoostCVT_Plugin.dll，轉換 1GB 不到 3 秒。
+<img width="1637" height="57" alt="image" src="https://github.com/user-attachments/assets/77b30540-a63a-457f-b98e-2feab4e29486" />
+<img width="1641" height="52" alt="image" src="https://github.com/user-attachments/assets/26943704-d973-4f92-b5b3-762dee9e59c1" />
 
-0.44 版，開啟結巴分詞進行繁簡轉換 1GB 的文字檔，也不到 7 秒。
-<img width="1303" height="55" alt="image" src="https://github.com/user-attachments/assets/7c9a3438-8b0a-4a73-806c-51e7669040b5" />
-<img width="1306" height="53" alt="image" src="https://github.com/user-attachments/assets/b9fe8a45-488b-4ca0-b097-5b361794cdf7" />
+0.46 版，開啟結巴分詞進行繁簡轉換 1GB 的文字檔，也不到 3 秒。
+<img width="1636" height="57" alt="image" src="https://github.com/user-attachments/assets/eafc52c6-0565-4a9d-89ec-2c4b715e579a" />
+<img width="1643" height="54" alt="image" src="https://github.com/user-attachments/assets/de14dd51-15be-4732-b286-fdaa1044ccf4" />
 
 ---
 
@@ -163,6 +166,9 @@ My Macros/ (巨集存放目錄)
 
 * **導入多執行緒並行運算支援 (Native Multi-threading) / 引入多线程并行计算支持**:
   搭配底層 C# 核心升級支援並行化處理架構（Parallel Processing），在處理大規模文字塊時自動調度 CPU 多核心效能。透過演算法並行化，在高負載轉換場景中可提升轉換速度。
+
+* **導入原生 C++ 多執行緒並行運算支援 (Native C++ Multi-threading) / 引入原生 C++ 多线程并行计算支持**:
+  搭配原生 C++ 外掛（`BoostCVT_Plugin.dll`）升級行程內 Win32 多執行緒並行處理架構（Parallel Processing），在處理大規模文字塊時直接透過記憶體讀寫並自動調度 CPU 多核心效能（同時保留 C# 增壓引擎作為備援）。透過原生並行化，在高負載轉換場景中可大幅提升轉換速度。
 
 * **CJK 相容字處理(Compatibility Ideographs Normalization) / CJK 相容字处理**:
   0.43 版起，C# 與 v8 端皆建立靜態相容字映射表（FastReplaceMap），鎖定 U+F900 ~ U+FAFF 區間與平面 2 的高位代理字。一旦偵測到相容字，即在執行分割前原地重組字串進行正規化，確保輸入內碼與標準字庫對齊。解決相容字與標準字內碼相異導致詞條無法命中的問題。
@@ -234,3 +240,10 @@ My Macros/ (巨集存放目錄)
   
 * 9/6 備註：0.44 用了 Gemini Pro 與 GPT-5.6 深度思考模式反覆折騰下來，該上的底層優化幾乎全上了，效能已經碰到了某個瓶頸。之後大概很少會更新了。
 
+* 2026/12/21 備註：本來 9 月以為效能到頂、差不多該收工了，結果換了新一代的 Gemini Neon 來試，真的有點感觸良多。
+
+  以前舊版 Gemini 很笨，改個 C# 常常修好一個 bug 又送兩個 bug，變數名稱改一半、括號多一個少一個、編譯錯誤一堆，浪費很多時間還不一定有變快。結果最近只是丟個目標「希望轉換速度能夠提升到5秒以內完成」給 Gemini Neon，它竟然**一次**就把 C# 跟 jsee 全部改好，0.45版直接編譯通過、直接跑出明顯的加速效果。
+
+  更誇張的是外掛 DLL。我本來不會 C++，以前為了嘗試改用外掛還特地裝了 Visual Studio，把官方開發網站跟需要的文件交給舊版 Gemini，結果它根本沒認真看，還會一本正經瞎扯根本不存在的東西，寫出來的程式碼 90% 以上無法編譯，好不容易編出來的掛上去按了也沒有任何反應。結果這次，我沒有說官方開發網站在哪裡，它竟然自己主動去翻出 EmEditor 官方 GitHub 的開發套件，自己把需要的檔案抓齊、在遠端編譯好，而且還是**一次**就直接交出能搭配原本 jsee 正常轉換的 `BoostCVT_Plugin.dll`，速度還比原本 C# 快上一大截（1GB 檔案在筆電直接快一倍以上，桌機則直接壓進 3 秒內）。
+
+  當然也有打算做一個完全不靠 jsee 的純 DLL 外掛，有在思考要用 OpenCC 官方標準轉換就好，不再維護各種邏輯，而 Antigravity Gemini Neon 也是自行把整個 OpenCC 轉換規則讀懂之後，又將我的加速方式整合，一次就提供出可以用的版本。不過因為有點不想再折騰，先這樣就好。
