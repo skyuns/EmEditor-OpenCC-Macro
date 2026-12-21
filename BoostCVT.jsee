@@ -1,6 +1,6 @@
-﻿#language="JScript"
+#language="JScript"
 
-// Project: OpenCC for EmEditor Macro v0.44 BoostCVT
+// Project: OpenCC for EmEditor Macro v0.45 BoostCVT
 // Author: skyuns (https://github.com/skyuns/EmEditor-OpenCC-Macro 備援: https://gitcode.com/skyuns/EmEditor-OpenCC-Macro)
 // Purpose: 中介加速腳本，負責執行智慧切塊並呼叫 BoostCVT 增壓引擎，全程透過剪貼簿進行資料交換，以自動變速方式進行大規模文字的多執行緒高速繁簡轉換。
 // Note: 加速組件為選配項目，僅在大規模文字且組件存在時啟動。使用者可視需求自由部署，只需 EXE 或 DLL 其中一種即可；使用時須經由 .jsee 腳本驅動，不支援獨立運作。
@@ -188,9 +188,10 @@ if (configData && configData.indexOf("BoostCVT_LOAD_DICT|") === 0) {
 // 🚜 任務 B：重裝變速箱 (大規模文字轉換邏輯)
 var isPhraseExp = "1";
 var isCharExt = "0";
+var passedTxtLen = -1;
 if (configData && configData.indexOf("BoostCVT_CONFIG_TOKEN|") === 0) {
     var parts = configData.split("|");
-    // 11 段參數：TOKEN, Mode, Path, Sim, Ctx, Vis, ExtDict, Jieba, HMMLimit, PhraseExp, CharactersExt
+    // 11~12 段參數：TOKEN, Mode, Path, Sim, Ctx, Vis, ExtDict, Jieba, HMMLimit, PhraseExp, CharactersExt, [TextLength]
     if (parts.length >= 7) {
         mode = parts[1];
         oldMacroPath = parts[2];
@@ -203,6 +204,10 @@ if (configData && configData.indexOf("BoostCVT_CONFIG_TOKEN|") === 0) {
         }
         if (parts.length >= 10 && parts[9] === "false") isPhraseExp = "0";
         if (parts.length >= 11 && parts[10] === "true") isCharExt = "1";
+        if (parts.length >= 12) {
+            var parsedLen = parseInt(parts[11], 10);
+            if (!isNaN(parsedLen) && parsedLen > 0) passedTxtLen = parsedLen;
+        }
 
         switch(mode) {
             case "T2S":
@@ -285,14 +290,14 @@ function main() {
         );
     }
 
-    // 1. 備份剪貼簿
-    var backupClip = clipboardData.getData("Text");
+    // 1. 備份剪貼簿 (優先重用開頭已讀取的 configData，避免重複存取剪貼簿)
+    var backupClip = configData;
 
     var topY = sel.GetTopPointY(eePosLogical);
     var bottomY = sel.GetBottomPointY(eePosLogical);
     var topX = sel.GetTopPointX(eePosLogical);
     var bottomX = sel.GetBottomPointX(eePosLogical);
-    var txtlen = sel.TextLength;
+    var txtlen = (passedTxtLen > 0) ? passedTxtLen : sel.TextLength;
     var selectedLines = bottomY - topY + 1;
 
     // 2. 切塊邏輯基準，核心變速箱
@@ -391,18 +396,16 @@ function main() {
             var buildIsFirst = (buildOrigTopY === topY);
             var buildIsLast = (buildOrigBottomY === bottomY);
 
-            sel.Collapse();
-            if (buildIsFirst) sel.SetAnchorPoint(eePosLogical, topX, buildOrigTopY);
-            else sel.SetAnchorPoint(eePosLogical, 1, buildOrigTopY);
-
-            if (buildIsLast) sel.SetActivePoint(eePosLogical, bottomX, buildOrigBottomY, true);
-            else sel.SetActivePoint(eePosLogical, 1, buildOrigBottomY + 1, true);
-
-            var buildLen = 0;
-
-            // 總字元數大於安全線時，執行長度檢測與動態降檔
+            // 總字元數大於安全線時，才需移動選取並執行長度檢測與動態降檔
             if (!skipLengthCheck) {
-                buildLen = sel.TextLength;
+                sel.Collapse();
+                if (buildIsFirst) sel.SetAnchorPoint(eePosLogical, topX, buildOrigTopY);
+                else sel.SetAnchorPoint(eePosLogical, 1, buildOrigTopY);
+
+                if (buildIsLast) sel.SetActivePoint(eePosLogical, bottomX, buildOrigBottomY, true);
+                else sel.SetActivePoint(eePosLogical, 1, buildOrigBottomY + 1, true);
+
+                var buildLen = sel.TextLength;
 
                 // 動態收縮核心 (Adaptive Shrinking)
                 // 🛑 降檔 (Downshift) 邏輯：如果選取範圍超過安全線，將行數砍半，直到降至安全區間內
@@ -419,15 +422,20 @@ function main() {
 
                     buildLen = sel.TextLength;
                 }
-            }
 
-            // 單行字元數攔截
-            if (buildOrigBottomY === buildOrigTopY) {
-                if (buildLen === 0) buildLen = sel.TextLength;
-                if (buildLen > SINGLE_LINE_LIMIT) {
-                    status = "";
-                    alert(_L("⚠️ Single line exceeds 338M character limit. Conversion aborted.", "⚠️ 單行字元數超過 338M 字元極限，為避免記憶體溢位，已中止轉換作業。", "⚠️ 单行字符数超过 338M 字符极限，为避免内存溢出，已中止转换程序。"));
-                    Quit();
+                // 單行字元數攔截
+                if (buildOrigBottomY === buildOrigTopY) {
+                    if (buildLen === 0) buildLen = sel.TextLength;
+                    if (buildLen > SINGLE_LINE_LIMIT) {
+                        status = "";
+                        alert(_L("⚠️ Single line exceeds 338M character limit. Conversion aborted.", "⚠️ 單行字元數超過 338M 字元極限，為避免記憶體溢位，已中止轉換作業。", "⚠️ 单行字符数超过 338M 字符极限，为避免内存溢出，已中止转换程序。"));
+                        Quit();
+                    }
+                }
+
+                // 🟢 升檔 (Upshift)：如果路況良好（資料稀疏），嘗試將步伐翻倍恢復速度
+                if (buildLen > 0 && buildLen < SAFE_CHAR_LIMIT / 2) {
+                    step = Math.min(linesPerChunk, step * 2);
                 }
             }
 
@@ -438,15 +446,23 @@ function main() {
                 isLast: buildIsLast
             });
 
-            // 🟢 升檔 (Upshift)：如果路況良好（資料稀疏），嘗試將步伐翻倍恢復速度
-            if (!skipLengthCheck && buildLen > 0 && buildLen < SAFE_CHAR_LIMIT / 2) {
-                step = Math.min(linesPerChunk, step * 2);
-            }
-
             buildOrigTopY = buildOrigBottomY + 1;
         }
 
         chunkList.reverse();
+
+        // 第二階段封裝與引擎呼叫指令預先準備 (移出迴圈避免重複 I/O 檢查與字串組裝)
+        var dynamicFlags = configFlags + "|" + threadCount + "|" + isPhraseExp + "|" + isCharExt;
+        var hasExe = fso.FileExists(exePath);
+        var hasDll = !hasExe && fso.FileExists(dllPath);
+        var engineCmd = "";
+        if (hasExe) {
+            engineCmd = '"' + exePath + '" "' + oldMacroPath + '" "' + dynamicFlags + '"';
+        } else if (hasDll) {
+            engineCmd = "powershell.exe -NoProfile -NonInteractive -NoLogo -ExecutionPolicy Bypass -Command \"" +
+                "[void][Reflection.Assembly]::LoadFile('" + dllPath.replace(/\\/g, "/") + "'); " +
+                "exit [MyTools.TextProcessor]::Convert('" + oldMacroPath.replace(/\\/g, "/") + "', '" + dynamicFlags + "')\"";
+        }
 
         for (var chunkIndex = 0; chunkIndex < chunkList.length; chunkIndex++) {
             var chunk = chunkList[chunkIndex];
@@ -466,8 +482,8 @@ function main() {
             if (isLast) sel.SetActivePoint(eePosLogical, bottomX, currentBottomY, true);
             else sel.SetActivePoint(eePosLogical, 1, currentBottomY + 1, true);
 
-            if (sel.TextLength === 0) {
-                // 萬一抓空，推進行數
+            if (sel.IsEmpty) {
+                // 萬一抓空，推進行數 (改用 O(1) IsEmpty 避免整塊掃描 TextLength)
                 continue;
             }
 
@@ -499,21 +515,11 @@ function main() {
             // 紀錄貼上前底部的 Y 座標 (用以計算精確偏移量)
             var yBeforePaste = sel.GetBottomPointY(eePosLogical);
 
-            // 第二階段封裝：加上 Threads、擴充詞開關，以及豆腐字擴充開關
-            var dynamicFlags = configFlags + "|" + threadCount + "|" + isPhraseExp + "|" + isCharExt;
-
             var runCount = 0;
 
             // 增壓引擎呼叫邏輯：EXE 優先，DLL 為輔
-            if (fso.FileExists(exePath)) {
-                var cmd = '"' + exePath + '" "' + oldMacroPath + '" "' + dynamicFlags + '"';
-                runCount = wsh.Run(cmd, 0, true);
-            }
-            else if (fso.FileExists(dllPath)) {
-                var psCommand = "powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"" +
-                    "[Reflection.Assembly]::LoadFile('" + dllPath.replace(/\\/g, "/") + "') | Out-Null; " +
-                    "$c = [MyTools.TextProcessor]::Convert('" + oldMacroPath.replace(/\\/g, "/") + "', '" + dynamicFlags + "'); exit $c\"";
-                runCount = wsh.Run(psCommand, 0, true);
+            if (engineCmd !== "") {
+                runCount = wsh.Run(engineCmd, 0, true);
             }
 
             // 🛑 緊急煞車機制
