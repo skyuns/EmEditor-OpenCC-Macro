@@ -57,7 +57,8 @@ static_assert(sizeof(wchar_t) == sizeof(char16_t), "Windows UTF-16LE wchar_t == 
 #define IDS_STATUS_MESSAGE  102
 #define IDS_PLUGIN_NAME     103
 #define IDS_PLUGIN_VERSION  104
-#define IDB_TOOLBAR_ICON    201
+#define IDB_TOOLBAR_ICON       201
+#define IDB_TOOLBAR_ICON_LARGE 202
 
 namespace {
 
@@ -362,11 +363,11 @@ LRESULT HandleConvertSelection(HWND hwndView, LPCWSTR paramStr) {
         } else if (cfg.mode == "S2T") {
             modeEN = L"S2T"; modeTC = L"簡轉繁"; modeSC = L"简转繁";
         } else if (cfg.mode == "S2TE") {
-            modeEN = L"S2TE"; modeTC = L"簡轉繁(完整)"; modeSC = L"简转繁(完整)";
+            modeEN = L"S2TE"; modeTC = L"簡轉繁(擴充)"; modeSC = L"简转繁(扩充)";
         } else if (cfg.mode == "S2TWP") {
-            modeEN = L"S2TWP"; modeTC = L"簡轉台"; modeSC = L"简转台";
+            modeEN = L"S2TWP"; modeTC = L"陸轉台"; modeSC = L"陆转台";
         } else if (cfg.mode == "TW2SP") {
-            modeEN = L"TW2SP"; modeTC = L"台轉簡"; modeSC = L"台转简";
+            modeEN = L"TW2SP"; modeTC = L"台轉陸"; modeSC = L"台转陆";
         }
         const wchar_t* modeName = PickLang(langId, modeEN, modeTC, modeSC);
 
@@ -714,6 +715,9 @@ extern "C" LRESULT __stdcall PlugInProc(HWND hwnd, UINT nMsg, WPARAM wParam, LPA
         return CopyStringW(reinterpret_cast<LPWSTR>(lParam), static_cast<size_t>(wParam), L"BoostCVT Native C++ Multi-Threaded OpenCC Engine");
 
     case EP_GET_BITMAP:
+        if (wParam & BITMAP_LARGE) {
+            return IDB_TOOLBAR_ICON_LARGE;
+        }
         return IDB_TOOLBAR_ICON;
 
     case EP_GET_MASK:
