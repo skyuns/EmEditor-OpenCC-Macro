@@ -1,0 +1,50 @@
+name: Build BoostCVT_Plugin (MSVC x64)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'plugin/**'
+      - '.github/workflows/build-msvc.yml'
+
+jobs:
+  build-msvc-x64:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC x64 developer command prompt
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Compile resources and BoostCVT_Plugin.dll (MSVC /O2 /MT /GL /LTCG)
+        working-directory: plugin
+        shell: cmd
+        run: |
+          rc.exe /nologo /fo BoostCVT_Plugin.res BoostCVT_Plugin.rc
+          cl.exe /nologo /O2 /std:c++17 /MT /EHsc /utf-8 /GL /W3 /LD ^
+            /DWIN32 /DNDEBUG /D_WINDOWS /D_USRDLL /D_UNICODE /DUNICODE /D_CRT_SECURE_NO_WARNINGS ^
+            BoostCVT_Plugin.cpp BoostCVT_Plugin.res ^
+            /link /LTCG /DEF:exports.def /OUT:BoostCVT_Plugin.dll user32.lib kernel32.lib
+
+      - name: Verify exports, dependencies, and SHA-256
+        working-directory: plugin
+        shell: pwsh
+        run: |
+          dumpbin /EXPORTS BoostCVT_Plugin.dll
+          dumpbin /DEPENDENTS BoostCVT_Plugin.dll
+          $hash = (Get-FileHash -Algorithm SHA256 BoostCVT_Plugin.dll).Hash.ToLower()
+          Write-Host "SHA256: $hash"
+          "$hash  BoostCVT_Plugin.dll" | Out-File -Encoding ascii BoostCVT_Plugin.dll.sha256
+
+      - name: Upload BoostCVT_Plugin.dll artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BoostCVT_Plugin-msvc-x64
+          path: |
+            plugin/BoostCVT_Plugin.dll
+            plugin/BoostCVT_Plugin.dll.sha256
+          if-no-files-found: error
