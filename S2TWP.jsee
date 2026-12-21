@@ -4,7 +4,7 @@
 #icon="S2TWP.ico"
 
 /**
- * Project: OpenCC for EmEditor Macro v0.44
+ * Project: OpenCC for EmEditor Macro v0.46
  * Author: skyuns (https://github.com/skyuns/EmEditor-OpenCC-Macro 備援: https://gitcode.com/skyuns/EmEditor-OpenCC-Macro)
  * This macro provides foundational conversion based on the OpenCC core lexicon. Note that results may vary from the official implementation.
  * Data Source: OpenCC (https://github.com/BYVoid/OpenCC)
@@ -28,7 +28,7 @@ const Ctrl_Action = "Use_Jieba"; // Ctrl 鍵偵測行為設定 ("Simulator_MODE"
 const isSegmentDisplay = (shell.GetKeyState(0x14) & 1); // 結巴分詞顯示開關 (使用 Caps Lock 作為實體開關)
 const HMM_Word_limit = 50; // HMM 模型啟動上限字數
 
-// --- [區塊 A：大陸用語 -> 台灣用語 (TWPhrases.txt) 更新至 2026-08-22] ---
+// --- [區塊 A：大陸用語 -> 台灣用語 (TWPhrases.txt) 更新至 2026-12-21] ---
 const rawPhraseData = `
 # Open Chinese Convert (OpenCC) Dictionary
 # File: TWPhrases.txt
@@ -60,6 +60,7 @@ U盤	隨身碟
 丹尼·博伊爾	丹尼·鮑伊
 主引導記錄	主開機記錄
 主板	主機板
+主程序	主程式
 乍得	查德
 乙型肝炎	B型肝炎
 乙肝	B肝
@@ -129,6 +130,7 @@ U盤	隨身碟
 元數據	後設資料
 元編程	超程式設計
 元音	母音
+充實模式	充實模式
 光標	游標
 光盤	光碟
 光驅	光碟機
@@ -144,6 +146,8 @@ U盤	隨身碟
 內置	內建
 內聯函數	行內函數
 全局	全域性
+全局性	全域性
+全局性能	全域性效能
 全角	全形
 公元	西元
 公元紀年	公元紀年
@@ -161,6 +165,7 @@ U盤	隨身碟
 分區	分割槽
 分辨率	解析度
 列支敦士登	列支敦斯登
+列車運行	列車運行
 利比里亞	賴比瑞亞
 利蓋蒂	利蓋悌
 刷新	重新整理
@@ -174,6 +179,7 @@ U盤	隨身碟
 加蓬	加彭
 加載	載入
 勃拉姆斯	布拉姆斯
+務實模式	務實模式
 勳伯格	荀白克
 北卡羅來納	北卡羅萊納
 北卡羅來納州	北卡羅萊納州
@@ -224,14 +230,17 @@ U盤	隨身碟
 圖雷特綜合徵	妥瑞氏症 妥瑞症
 土庫曼斯坦	土庫曼
 在線	線上
+在線社區	線上社群
 圭亞那	蓋亞那
 地址	地址 位址
 地址欄	位址列
 坦桑尼亞	坦尚尼亞
 埃克森美孚	艾克森美孚
+埃博拉	伊波拉
 埃塞俄比亞	衣索比亞
 埃爾加	艾爾加
 城域網	都會網路
+執行	執行
 基里巴斯	吉里巴斯
 堆棧	堆疊
 場效應管	場效電晶體
@@ -267,6 +276,8 @@ U盤	隨身碟
 威廉·弗萊德金	威廉·佛雷金
 威斯康星	威斯康辛
 威斯康星州	威斯康辛州
+子程序	子程式
+子進程	子行程
 孕酮	黃體素
 字庫	字型檔
 字段	欄位
@@ -279,7 +290,9 @@ U盤	隨身碟
 存儲	儲存
 存盤	存檔
 孤獨症	自閉症
+守護進程	常駐程式
 安提瓜和巴布達	安地卡及巴布達
+安裝程序	安裝程式
 宏	宏 巨集
 宏內核	單核心
 宏函數	巨集函式
@@ -292,6 +305,7 @@ U盤	隨身碟
 宏處理	巨集處理
 宏語言	巨集語言
 宏調用	巨集呼叫
+客戶支持	客戶支援
 室顫	心室顫動
 寄存器	暫存器
 密歇根	密西根
@@ -302,6 +316,8 @@ U盤	隨身碟
 實模式	真實模式
 審覈	稽核
 寫保護	防寫
+寫實模式	寫實模式
+寫程序	寫程式
 寬帶	寬頻
 寶潔	寶僑
 寶潔公司	寶僑公司
@@ -312,10 +328,13 @@ U盤	隨身碟
 對象	物件 對象
 導入	匯入
 導出	匯出
+小程序	小程式
 尼日利亞	奈及利亞
 尼日爾	尼日
 局域網	區域網
 局部	區域性
+局部性	區域性
+局部性能	區域性效能
 屏幕	螢幕
 屏蔽	遮蔽
 岡比亞	甘比亞
@@ -334,6 +353,12 @@ U盤	隨身碟
 布雷頓森林體系	布列敦森林制度
 帕勞	帛琉
 帕金森病	帕金森氏症 巴金森氏症
+# BYVoid/OpenCC/issues/1530
+帳單	帳單
+# BYVoid/OpenCC/issues/1530
+帳戶	帳戶
+# BYVoid/OpenCC/issues/1530
+帳號	帳號
 帶寬	頻寬
 幾內亞比紹	幾內亞比索
 幾率	機率
@@ -350,7 +375,9 @@ U盤	隨身碟
 彙編語言	組合語言
 彩超	彩色超音波
 彼得·傑克遜	彼得·傑克森
+後勤支持	後勤支援
 後綴	字尾
+後臺進程	背景處理程序
 循環	迴圈 循環
 德彪西	德布西
 德沃夏克	德弗札克
@@ -363,8 +390,10 @@ U盤	隨身碟
 急性呼吸窘迫綜合徵	急性呼吸窘迫症候群
 性價比	價效比
 性能	效能
+惡意程序	惡意程式
 意大利	義大利
 慢性疲勞綜合徵	慢性疲勞症候群
+應用程序	應用程式
 戊型肝炎	E型肝炎
 戊肝	E肝
 戒斷綜合徵	戒斷症候群
@@ -378,6 +407,7 @@ U盤	隨身碟
 打印機	印表機
 打開	開啟 打開
 批量	批次
+技術支持	技術支援
 抑鬱症	憂鬱症
 抽動穢語綜合徵	妥瑞氏症 妥瑞症
 拉洛	拉羅
@@ -403,7 +433,8 @@ U盤	隨身碟
 操作系統	作業系統
 擴展	擴充套件
 擴展名	副檔名
-支持	支援
+支持	支持 支援
+支持多平臺	支援多平臺
 支持者	支持者
 散列	雜湊
 數字	數字 數位
@@ -449,6 +480,7 @@ U盤	隨身碟
 晶閘管	閘流體
 晶體管	電晶體
 智能	智慧
+最優化	最佳化
 最終用戶	終端使用者
 有損壓縮	有失真壓縮
 服務器	伺服器
@@ -489,6 +521,7 @@ U盤	隨身碟
 正電子	正子
 正電子發射計算機斷層	正子斷層造影
 死機	宕機
+殭屍進程	殭屍行程
 殺毒	防毒
 比特	位元
 比特幣	比特幣
@@ -526,6 +559,7 @@ U盤	隨身碟
 激活	啟用
 烏茲別克斯坦	烏茲別克
 無損壓縮	無失真壓縮
+父進程	父行程
 物理內存	實體記憶體
 物理地址	實體地址
 特拉華	德拉瓦
@@ -534,12 +568,21 @@ U盤	隨身碟
 狀態欄	狀態列
 獲得性免疫缺陷綜合徵	後天免疫缺乏症候群
 珀塞爾	普賽爾
+現實模式	現實模式
 瑙魯	諾魯
 瓦努阿圖	萬那杜
 瓦格納	華格納
 甘氨酸	甘胺酸
 用戶	使用者
 用戶名	使用者名稱
+用戶名下	使用者名下
+用戶名單	使用者名單
+用戶名字	使用者名字
+用戶名片	使用者名片
+用戶名稱	使用者名稱
+用戶名義	使用者名義
+用戶名錄	使用者名錄
+用戶名額	使用者名額
 甲型肝炎	A型肝炎
 甲硫氨酸	甲硫胺酸
 甲肝	A肝
@@ -557,6 +600,7 @@ U盤	隨身碟
 盧旺達	盧安達
 目標代碼	目的碼
 相冊	相簿
+真實模式	真實模式
 睡眠呼吸暫停綜合徵	睡眠呼吸中止症
 矢量	向量
 知識產權	智慧財產權
@@ -569,7 +613,7 @@ U盤	隨身碟
 碼率	位元速率
 磁盤	磁碟
 磁道	磁軌
-社區	社群 社區
+社區	社區 社群
 禁用	停用
 福雷	佛瑞
 科恩兄弟	柯恩兄弟
@@ -582,10 +626,14 @@ U盤	隨身碟
 移動網絡	行動網路
 移動通信	行動通訊
 移動電話	行動電話
-程序	程式
+程序	程序 程式
 程序不正義	程序不正義
+程序代碼	程式碼
 程序員	程式設計師
+程序庫	程式庫
 程序正義	程序正義
+程序設計	程式設計
+程序語言	程式語言
 穀氨酰胺	麩醯胺酸 穀氨醯胺
 穀氨酸	麩胺酸 穀胺酸
 穆索爾斯基	穆索斯基
@@ -596,13 +644,14 @@ U盤	隨身碟
 窗口	視窗
 端口	埠
 筆記本電腦	筆記型電腦
-算子	運算元
+算子	運算子
 算法	演算法
 範式	範式 正規化
 簡·坎皮恩	珍·康萍
 米歇爾·阿扎納維西於斯	米歇爾·哈札納維西斯
 粘貼	貼上 粘貼
 精氨酸	精胺酸
+紀實模式	紀實模式
 約瑟夫·曼凱維奇	約瑟夫·孟威茲
 紅心大戰	傷心小棧
 紅細胞	紅血球
@@ -620,8 +669,10 @@ U盤	隨身碟
 網卡	網絡卡
 網吧	網咖
 網絡	網路
+網絡社區	網路社群
 網關	閘道器
 線程	執行緒
+編寫程序	編寫程式
 編程	程式設計
 編程語言	程式語言
 緩存	快取
@@ -661,6 +712,7 @@ U盤	隨身碟
 腎病綜合徵	腎病症候群
 腕管綜合徵	腕隧道症候群
 腦梗	腦梗塞
+腦梗塞	腦梗塞
 腦梗死	腦梗塞
 腳本	指令碼
 腸易激綜合徵	大腸激躁症
@@ -695,9 +747,11 @@ U盤	隨身碟
 蘇里南	蘇利南
 處理程序	處理程序
 虛函數	虛擬函式
+虛實模式	虛實模式
 虛擬機	虛擬機器
 虛擬機器	虛擬機器
 血紅蛋白	血紅素
+行程	行程
 表達式	表示式 運算式
 複印	影印
 複選按鈕	核取按鈕
@@ -716,6 +770,7 @@ U盤	隨身碟
 計算機安全	電腦保安
 計算機斷層	電腦斷層
 計算機科學	電腦科學
+計算機程序	電腦程式
 訪問	訪問 存取
 設備	裝置
 設置	設定
@@ -725,6 +780,7 @@ U盤	隨身碟
 註銷	登出
 詞組	片語
 詹姆斯·卡梅隆	詹姆斯·卡麥隆
+誠實模式	誠實模式
 調度	排程
 調用	呼叫
 調色板	調色盤
@@ -737,11 +793,18 @@ U盤	隨身碟
 變量	變數
 貝利尼	貝里尼
 貝寧	貝南
+# BYVoid/OpenCC/issues/1530
+賬單	帳單
+# BYVoid/OpenCC/issues/1530
+賬戶	帳戶
+# BYVoid/OpenCC/issues/1530
+賬號	帳號
 賴希	萊許
 賴氨酸	離胺酸
 贊比亞	尚比亞
 超聲波	超音波
 蹦極	高空彈跳
+蹦極跳	高空彈跳
 軟件	軟體
 軟驅	軟碟機
 軟體動物	軟體動物
@@ -753,10 +816,16 @@ U盤	隨身碟
 通配符	萬用字元
 連接	連線
 連接器	聯結器
+連接線	連接線
+連接線程	連線執行緒
 進制	進位制
-進程	程序 進程 行程
+進程	進程 程序 行程
+進程管理	行程管理
+進程間通信	行程間通訊
+運算子	運算子
 運算符	運算子
 運行	執行
+運行程序	執行程式
 過程式編程	程序式程式設計
 遞歸	遞迴
 遠程	遠端
@@ -790,6 +859,7 @@ U盤	隨身碟
 閃存	快閃記憶體
 開市客	好市多
 開市客公司	好市多公司
+開源社區	開源社群
 關係數據庫	關聯式資料庫
 阻滯劑	阻斷劑
 阿司匹林	阿斯匹靈
@@ -841,11 +911,14 @@ U盤	隨身碟
 馬薩諸塞	麻薩諸塞
 馬薩諸塞州	麻薩諸塞州
 馬里共和國	馬利共和國
+驅動程序	驅動程式
 高性能計算	高效能運算
 高清	高畫質
 高端	高階 進階
-高級	高階 進階 高級
+高級	高級 高階 進階
+高級搜索	進階搜尋
 高級設置	進階設定
+高級語言	高階語言
 高級選項	進階選項
 高速緩存	快取記憶體
 鮑羅丁	包羅定
@@ -1505,13 +1578,13 @@ function main() {
                 ));
             Quit();
         }
-        // B. 實際模式限制 (2,000,000,000 字元)
-        if (!isSimulate && txtlen > 2000000000) {
+        // B. 實際模式限制 (2,100,000,000 字元)
+        if (!isSimulate && txtlen > 2100000000) {
             status = "";
             alert(_L(
-                "⚠️ Selection exceeds 2,000,000,000 characters. Due to architectural limits, conversion is aborted to protect memory and prevent crashes. \n\nPlease reduce the selection range and convert in segments.",
-                "⚠️ 選取內容超過 2,000,000,000 字元。因架構問題，為保護系統記憶體避免當機，系統已攔截並中止轉換。\n\n建議縮小選取範圍，分段進行轉換。",
-                "⚠️ 选取内容超过 2,000,000,000 字符。因架构问题，为保护系统内存避免当机，系统已拦截并中止转换。\n\n建议缩小选取范围，分段进行转换。"
+                "⚠️ Selection exceeds 2,100,000,000 characters. Due to architectural limits, conversion is aborted to protect memory and prevent crashes. \n\nPlease reduce the selection range and convert in segments.",
+                "⚠️ 選取內容超過 2,100,000,000 字元。因架構問題，為保護系統記憶體避免當機，系統已攔截並中止轉換。\n\n建議縮小選取範圍，分段進行轉換。",
+                "⚠️ 选取内容超过 2,100,000,000 字符。因架构问题，为保护系统内存避免当机，系统已拦截并中止转换。\n\n建议缩小选取范围，分段进行转换。"
             ));
             Quit();
         }
@@ -1543,12 +1616,12 @@ function main() {
         }
     }
 
-    if (!isCSVCellSel && selectedLines > 20000000) {
+    if (!isCSVCellSel && selectedLines > 22000000) {
         status = "";
         alert(_L(
-            "⚠️ Selected lines exceed 20,000,000 limit. Conversion aborted. Please reduce selection.",
-            "⚠️ 選取總行數超過 2000 萬行，超出安全轉換限制，已中止轉換作業。\n為避免系統無回應，請減少選取範圍後再試。",
-            "⚠️ 选取总行数超过 2000 万行，超出安全转换限制，已中止转换程序。\n为避免系统无回应，请减少选取范围后再试。"
+            "⚠️ Selected lines exceed 22,000,000 limit. Conversion aborted. Please reduce selection.",
+            "⚠️ 選取總行數超過 2200 萬行，超出安全轉換限制，已中止轉換作業。\n為避免系統無回應，請減少選取範圍後再試。",
+            "⚠️ 选取总行数超过 2200 万行，超出安全转换限制，已中止转换程序。\n为避免系统无回应，请减少选取范围后再试。"
         ));
         Quit();
     }
@@ -1588,10 +1661,38 @@ if (!isCSVCellSel && (isFilterMode || isMultiSel) && selectedLines > 60000) {
         Quit();
     }
 
-    // 分流門檻：結巴分詞選取超過 15,000,000 字、一般模式超過 30,000,000 字且非複雜模式時，交給 BoostCVT 處理 (需 EmEditor v26.1+)
-    let csharpThreshold = isJiebaActive ? 15000000 : 30000000;
-    if (txtlen > csharpThreshold && txtlen < 2000000000 && !isCSVCellSel && !isMultiSel && !isVerticalSel && !isFilterMode) {
+    // 分流門檻：結巴分詞選取超過 4,500,000 字、一般模式超過 9,000,000 字且非複雜模式時，交給 BoostCVT 處理 (需 EmEditor v26.1+)
+    let csharpThreshold = isJiebaActive ? 4500000 : 9000000;
+    if (txtlen > csharpThreshold && txtlen < 2100000000 && !isCSVCellSel && !isMultiSel && !isVerticalSel && !isFilterMode) {
         var scriptDir = ScriptFullName.substring(0, ScriptFullName.lastIndexOf("\\") + 1);
+        var pluginDLL = scriptDir + "BoostCVT_Plugin.dll";
+
+        // 優先呼叫原生 C++ 外掛引擎 BoostCVT_Plugin.dll (零剪貼簿、零 PowerShell、記憶體常駐快取)
+        if (shell.FileExists(pluginDLL)) {
+            var pluginParams = [
+                CURRENT_MODE,
+                ScriptFullName,
+                isSimulate ? "true" : "false",
+                ContextLogic_MODE ? "true" : "false",
+                effectiveVisionLogic ? "true" : "false",
+                Use_ExternalDict ? "true" : "false",
+                isJiebaActive ? "true" : "false",
+                typeof HMM_Word_limit !== "undefined" ? HMM_Word_limit : 50,
+                PhraseExpandedData ? "true" : "false",
+                (typeof CharactersExt !== "undefined" && CharactersExt) ? "true" : "false",
+                txtlen,
+                (typeof editor !== "undefined" && typeof editor.LangID !== "undefined") ? editor.LangID : 0,
+                isShiftPressed ? "1" : "0",
+                isAltPressed ? "1" : "0"
+            ].join("|");
+            try {
+                var pluginFlags = (typeof eePluginUserMessage !== "undefined" ? eePluginUserMessage : 1) |
+                                  (typeof eePluginAbsolutePath !== "undefined" ? eePluginAbsolutePath : 4);
+                var pluginRes = editor.ExecutePlugin(pluginDLL, pluginFlags, 1, pluginParams);
+                if (pluginRes >= 0) return;
+            } catch (e) {}
+        }
+
         var fastMacro = scriptDir + "BoostCVT.jsee";
         var fastEXE   = scriptDir + "BoostCVT.exe";
         var fastDLL = scriptDir + "BoostCVT.dll";
@@ -1631,6 +1732,22 @@ if (!isCSVCellSel && (isFilterMode || isMultiSel) && selectedLines > 60000) {
                 if (userClipBackup !== null) clipboardData.setData("Text", userClipBackup);
             }
         }
+    }
+
+    // V8 備援模式超長虛擬行預先攔截
+    if (!isCSVCellSel &&
+        !isFilterMode &&
+        !isMultiSel &&
+        !isVerticalSel &&
+        selectedLines > 0 &&
+        txtlen / selectedLines > 25000000) {
+        status = "";
+        alert(_L(
+            "⚠️ The average virtual-line length exceeds the 25,000,000-character safety limit for V8 fallback mode. Conversion was aborted to prevent incomplete conversion caused by virtual-line reflow.",
+            "⚠️ 選取範圍的平均虛擬行長度超過 V8 備援模式 25,000,000 字元安全限制。為避免 EmEditor 虛擬行重新排列造成漏轉或部分轉換，已在轉換前中止作業。",
+            "⚠️ 选取范围的平均虚拟行长度超过 V8 备用模式 25,000,000 字符安全限制。为避免 EmEditor 虚拟行重新排列造成漏转或部分转换，已在转换前中止操作。"
+        ));
+        Quit();
     }
 
     // 3. 動態切塊邏輯
@@ -1680,10 +1797,12 @@ if (!isCSVCellSel && (isFilterMode || isMultiSel) && selectedLines > 60000) {
     if (Use_ExternalDict || isJiebaActive) {
         try {
             let scriptDir = ScriptFullName.substring(0, ScriptFullName.lastIndexOf("\\") + 1);
+            let pluginDLL = scriptDir + "BoostCVT_Plugin.dll";
             let fastMacro = scriptDir + "BoostCVT.jsee";
             let fastEXE = scriptDir + "BoostCVT.exe";
             let fastDLL = scriptDir + "BoostCVT.dll";
-            let backupClip = clipboardData.getData("Text", 0);
+            let backupClip = null;
+            let clipTouched = false;
 
             // 定義內部映射函式
             const mapDictData = (clipStr) => {
@@ -1707,50 +1826,76 @@ if (!isCSVCellSel && (isFilterMode || isMultiSel) && selectedLines > 60000) {
             // 取得豆腐字旗標狀態
             var extFlag = (typeof CharactersExt !== "undefined" && CharactersExt) ? "1" : "0";
 
-            if (isJiebaActive) {
-                // A. 結巴模式：C# (EXE/DLL) 優先
-                if (shell.FileExists(fastEXE) || shell.FileExists(fastDLL)) {
-                    let dictConfig = CURRENT_MODE + "|" + ScriptFullName + "|1|" + (PhraseExpandedData ? "1" : "0") + "|" + extFlag; 
-                    if (shell.FileExists(fastEXE)) {
-                        shell.Run("conhost.exe", 0, true, '--headless "' + fastEXE + '" LOAD_DICT "' + dictConfig + '"');
-                    } else {
-                        shell.Run("conhost.exe", 0, true, "--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"& {[Reflection.Assembly]::LoadFile('" + fastDLL.replace(/\\/g, "/") + "') | Out-Null; [MyTools.TextProcessor]::Convert('LOAD_DICT', '" + dictConfig.replace(/\\/g, "/") + "');}\"");
+            // 優先透過原生 C++ 外掛引擎 BoostCVT_Plugin.dll 讀取外部辭典 (無更新且非結巴時直接回傳 0，完全不碰剪貼簿)
+            if (shell.FileExists(pluginDLL)) {
+                try {
+                    let pluginDictCfg = CURRENT_MODE + "|" + ScriptFullName + "|" + (isJiebaActive ? "1" : "0") + "|" + (PhraseExpandedData ? "1" : "0") + "|" + extFlag;
+                    let pluginFlags = (typeof eePluginUserMessage !== "undefined" ? eePluginUserMessage : 1) |
+                                      (typeof eePluginAbsolutePath !== "undefined" ? eePluginAbsolutePath : 4);
+                    let preClip = clipboardData.getData("Text", 0);
+                    let pluginDictRes = editor.ExecutePlugin(pluginDLL, pluginFlags, 2, pluginDictCfg);
+                    if (pluginDictRes === 0) {
+                        loadSuccess = true;
+                    } else if (pluginDictRes === 1) {
+                        backupClip = preClip;
+                        clipTouched = true;
+                        loadSuccess = mapDictData(clipboardData.getData("Text"));
+                        if (loadSuccess) dictLoadedFromExe = true;
                     }
-                    loadSuccess = mapDictData(clipboardData.getData("Text"));
-                    if (loadSuccess) dictLoadedFromExe = true;
-                }
-                // 若 C# 失敗，則 JS 備援
-                if (!loadSuccess && shell.FileExists(fastMacro)) {
-                    clipboardData.setData("Text", "BoostCVT_LOAD_DICT|" + CURRENT_MODE + "|" + ScriptFullName + "|1|" + (PhraseExpandedData ? "1" : "0") + "|" + extFlag);
-                    editor.ExecuteMacro(fastMacro, eeRunFile | eeMacroSyncOnly);
-                    loadSuccess = (clipboardData.getData("Text") === "0") ? true : mapDictData(clipboardData.getData("Text"));
-                }
-            } 
-            else {
-                // B. 一般外部辭典：JS (BoostCVT.jsee) 優先
-                if (shell.FileExists(fastMacro)) {
-                    clipboardData.setData("Text", "BoostCVT_LOAD_DICT|" + CURRENT_MODE + "|" + ScriptFullName + "|0|" + (PhraseExpandedData ? "1" : "0") + "|" + extFlag);
-                    editor.ExecuteMacro(fastMacro, eeRunFile | eeMacroSyncOnly);
-                    let jsRes = clipboardData.getData("Text");
-                    if (jsRes === "0") { loadSuccess = true; } 
-                    else { loadSuccess = mapDictData(jsRes); }
-                }
-                // 若 JS 失敗，則 C# 備援
-                if (!loadSuccess && (shell.FileExists(fastEXE) || shell.FileExists(fastDLL))) {
-                    let dictConfig = CURRENT_MODE + "|" + ScriptFullName + "|0|" + (PhraseExpandedData ? "1" : "0") + "|" + extFlag;
-                    if (shell.FileExists(fastEXE)) {
-                        shell.Run("conhost.exe", 0, true, '--headless "' + fastEXE + '" LOAD_DICT "' + dictConfig + '"');
-                    } else {
-                        shell.Run("conhost.exe", 0, true, "--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"& {[Reflection.Assembly]::LoadFile('" + fastDLL.replace(/\\/g, "/") + "') | Out-Null; [MyTools.TextProcessor]::Convert('LOAD_DICT', '" + dictConfig.replace(/\\/g, "/") + "');}\"");
+                } catch (e) {}
+            }
+
+            if (!loadSuccess) {
+                backupClip = clipboardData.getData("Text", 0);
+                clipTouched = true;
+
+                if (isJiebaActive) {
+                    // A. 結巴模式：C# (EXE/DLL) 優先
+                    if (shell.FileExists(fastEXE) || shell.FileExists(fastDLL)) {
+                        let dictConfig = CURRENT_MODE + "|" + ScriptFullName + "|1|" + (PhraseExpandedData ? "1" : "0") + "|" + extFlag; 
+                        if (shell.FileExists(fastEXE)) {
+                            shell.Run("conhost.exe", 0, true, '--headless "' + fastEXE + '" LOAD_DICT "' + dictConfig + '"');
+                        } else {
+                            shell.Run("conhost.exe", 0, true, "--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"& {[Reflection.Assembly]::LoadFile('" + fastDLL.replace(/\\/g, "/") + "') | Out-Null; [MyTools.TextProcessor]::Convert('LOAD_DICT', '" + dictConfig.replace(/\\/g, "/") + "');}\"");
+                        }
+                        loadSuccess = mapDictData(clipboardData.getData("Text"));
+                        if (loadSuccess) dictLoadedFromExe = true;
                     }
-                    loadSuccess = mapDictData(clipboardData.getData("Text"));
-                    if (loadSuccess) dictLoadedFromExe = true;
+                    // 若 C# 失敗，則 JS 備援
+                    if (!loadSuccess && shell.FileExists(fastMacro)) {
+                        clipboardData.setData("Text", "BoostCVT_LOAD_DICT|" + CURRENT_MODE + "|" + ScriptFullName + "|1|" + (PhraseExpandedData ? "1" : "0") + "|" + extFlag);
+                        editor.ExecuteMacro(fastMacro, eeRunFile | eeMacroSyncOnly);
+                        loadSuccess = (clipboardData.getData("Text") === "0") ? true : mapDictData(clipboardData.getData("Text"));
+                    }
+                } 
+                else {
+                    // B. 一般外部辭典：JS (BoostCVT.jsee) 優先
+                    if (shell.FileExists(fastMacro)) {
+                        clipboardData.setData("Text", "BoostCVT_LOAD_DICT|" + CURRENT_MODE + "|" + ScriptFullName + "|0|" + (PhraseExpandedData ? "1" : "0") + "|" + extFlag);
+                        editor.ExecuteMacro(fastMacro, eeRunFile | eeMacroSyncOnly);
+                        let jsRes = clipboardData.getData("Text");
+                        if (jsRes === "0") { loadSuccess = true; } 
+                        else { loadSuccess = mapDictData(jsRes); }
+                    }
+                    // 若 JS 失敗，則 C# 備援
+                    if (!loadSuccess && (shell.FileExists(fastEXE) || shell.FileExists(fastDLL))) {
+                        let dictConfig = CURRENT_MODE + "|" + ScriptFullName + "|0|" + (PhraseExpandedData ? "1" : "0") + "|" + extFlag;
+                        if (shell.FileExists(fastEXE)) {
+                            shell.Run("conhost.exe", 0, true, '--headless "' + fastEXE + '" LOAD_DICT "' + dictConfig + '"');
+                        } else {
+                            shell.Run("conhost.exe", 0, true, "--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"& {[Reflection.Assembly]::LoadFile('" + fastDLL.replace(/\\/g, "/") + "') | Out-Null; [MyTools.TextProcessor]::Convert('LOAD_DICT', '" + dictConfig.replace(/\\/g, "/") + "');}\"");
+                        }
+                        loadSuccess = mapDictData(clipboardData.getData("Text"));
+                        if (loadSuccess) dictLoadedFromExe = true;
+                    }
                 }
             }
 
-            // 釋放記憶體並還原剪貼簿
-            clipboardData.clearData("Text", 0);
-            if (backupClip !== null) clipboardData.setData("Text", backupClip);
+            // 釋放記憶體並還原剪貼簿 (僅在有動到剪貼簿時執行)
+            if (clipTouched) {
+                clipboardData.clearData("Text", 0);
+                if (backupClip !== null) clipboardData.setData("Text", backupClip);
+            }
 
         } catch(e) {}
     }

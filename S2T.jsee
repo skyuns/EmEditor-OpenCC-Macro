@@ -4,7 +4,7 @@
 #icon="S2T.ico"
 
 /**
- * Project: OpenCC for EmEditor Macro v0.44
+ * Project: OpenCC for EmEditor Macro v0.46
  * Author: skyuns (https://github.com/skyuns/EmEditor-OpenCC-Macro 備援: https://gitcode.com/skyuns/EmEditor-OpenCC-Macro)
  * This macro provides foundational conversion based on the OpenCC core lexicon. Note that results may vary from the official implementation.
  * Data Source: OpenCC (https://github.com/BYVoid/OpenCC)
@@ -28,7 +28,7 @@ const Ctrl_Action = "Use_Jieba"; // Ctrl 鍵偵測行為設定 ("Simulator_MODE"
 const isSegmentDisplay = (shell.GetKeyState(0x14) & 1); // 結巴分詞顯示開關 (使用 Caps Lock 作為實體開關)
 const HMM_Word_limit = 50; // HMM 模型啟動上限字數
 
-// --- [區塊 A：簡轉繁詞組資料 (STPhrases.txt) 更新至 2026-08-22] ---
+// --- [區塊 A：簡轉繁詞組資料 (STPhrases.txt) 更新至 2026-12-21] ---
 const rawPhraseData = `
 # Open Chinese Convert (OpenCC) Dictionary
 # File: STPhrases.txt
@@ -1060,6 +1060,8 @@ const rawPhraseData = `
 不准	不準 不准
 不准他	不准他
 不准你	不准你
+# BYVoid/OpenCC/issues/1530
+不准动	不准動
 不准备	不準備
 不准她	不准她
 不准它	不准它
@@ -1069,6 +1071,8 @@ const rawPhraseData = `
 不准翻印	不准翻印
 不准许	不准許
 不准谁	不准誰
+# BYVoid/OpenCC/issues/1530
+不准走	不准走
 不准问	不准問
 不减当年	不減當年
 不出	不出
@@ -2506,13 +2510,24 @@ const rawPhraseData = `
 乳糖不耐症	乳糖不耐症
 乳臭未干	乳臭未乾
 乳药求死	乳藥求死
+乾亨	乾亨
 乾元	乾元
 乾兑	乾兌
+乾兴	乾興
+乾化	乾化
 乾卦	乾卦
 乾坤一掷	乾坤一擲
 乾坤再造	乾坤再造
 乾坤大挪移	乾坤大挪移
+乾宁	乾寧
+乾定	乾定
+乾封	乾封
 乾尽午中	乾盡午中
+乾德	乾德
+乾明	乾明
+乾祐	乾祐
+乾符	乾符
+乾统	乾統
 乾象历	乾象曆
 乾隆	乾隆
 乾隆年间	乾隆年間
@@ -8883,6 +8898,7 @@ const rawPhraseData = `
 加于	加於
 加仑	加侖
 加价	加價
+加农炮	加農炮 加農砲
 加出	加出
 加利波里	加利波里
 加勒比海共同体	加勒比海共同體
@@ -9603,7 +9619,7 @@ const rawPhraseData = `
 升幂	升冪
 升幂级数	升冪級數
 升幅	升幅
-升平	昇平
+升平	昇平 升平
 升引	升引
 升得	升得
 升息	升息
@@ -10147,7 +10163,8 @@ const rawPhraseData = `
 卡萨布兰卡	卡薩布蘭卡
 卡路里	卡路里
 卡迪拉克	卡迪拉克
-卡里	卡里
+# BYVoid/OpenCC/issues/1530
+卡里	卡里 卡裏
 卡里扎德	卡里紮德
 卡面	卡面
 卢仁杰	盧仁傑
@@ -10852,7 +10869,7 @@ const rawPhraseData = `
 反向而行	反向而行
 反回头	反回頭
 反坦克	反坦克
-反坦克炮	反坦克炮
+反坦克炮	反坦克炮 反坦克砲
 反复	反覆 反復
 反复不一	反覆不一
 反复不定	反覆不定
@@ -16210,6 +16227,10 @@ const rawPhraseData = `
 圣克里斯托巴	聖克里斯托巴
 圣克鲁斯	聖克魯斯
 圣克鲁斯岛	聖克魯斯島
+圣历三年	聖曆三年
+圣历二年	聖曆二年
+圣历元年	聖曆元年
+圣历年间	聖曆年間
 圣哈辛托	聖哈辛托
 圣坛	聖壇
 圣塔蒙尼加	聖塔蒙尼加
@@ -18044,6 +18065,8 @@ const rawPhraseData = `
 好困	好睏
 好困吧	好睏吧
 好困啊	好睏啊
+好困惑	好困惑
+好困难	好困難
 好多个	好多個
 好好地干	好好地幹
 好好学习天天向上	好好學習天天向上
@@ -18314,6 +18337,7 @@ const rawPhraseData = `
 嬉游	嬉遊
 嬖幸	嬖倖
 嬴余	嬴餘
+子丑寅卯	子丑寅卯
 子之丰兮	子之丰兮
 子云	子云
 子叶	子葉
@@ -20473,6 +20497,7 @@ const rawPhraseData = `
 干劲儿	幹勁兒
 干劲冲天	幹勁沖天
 干劲十足	幹勁十足
+干化	乾化
 干卦	乾卦
 干卿何事	干卿何事
 干卿底事	干卿底事
@@ -20702,7 +20727,7 @@ const rawPhraseData = `
 干癣性	乾癬性
 干白	乾白
 干白儿	乾白兒
-干的	乾的
+干的	乾的 幹的
 干的停当	幹的停當
 干眼	乾眼
 干眼病	乾眼病
@@ -20740,6 +20765,8 @@ const rawPhraseData = `
 干群	幹羣
 干群关系	幹羣關係
 干耗	乾耗
+# BYVoid/OpenCC/issues/1530
+干聊	乾聊
 干肉	乾肉
 干肉片	乾肉片
 干股	乾股
@@ -21248,6 +21275,26 @@ const rawPhraseData = `
 应克制	應剋制
 应制	應制
 应占	應占
+应历七年	應曆七年
+应历三年	應曆三年
+应历九年	應曆九年
+应历二年	應曆二年
+应历五年	應曆五年
+应历元年	應曆元年
+应历八年	應曆八年
+应历六年	應曆六年
+应历十一年	應曆十一年
+应历十七年	應曆十七年
+应历十三年	應曆十三年
+应历十九年	應曆十九年
+应历十二年	應曆十二年
+应历十五年	應曆十五年
+应历十八年	應曆十八年
+应历十六年	應曆十六年
+应历十四年	應曆十四年
+应历十年	應曆十年
+应历四年	應曆四年
+应历年间	應曆年間
 应声虫	應聲蟲
 应当	應當
 应当会	應當會
@@ -22366,6 +22413,7 @@ const rawPhraseData = `
 征名责实	徵名責實
 征吏	徵吏
 征启	徵啓
+征和	征和
 征咎	徵咎
 征圣	徵聖
 征地	徵地
@@ -24154,6 +24202,8 @@ const rawPhraseData = `
 扎猛子	扎猛子
 扎眉扎眼	扎眉扎眼
 扎眼	扎眼
+# BYVoid/OpenCC/issues/1530
+扎着	扎着 紮着
 扎空枪	扎空槍
 扎穿	扎穿
 扎窝子	扎窩子
@@ -25854,6 +25904,7 @@ const rawPhraseData = `
 挽住	挽住
 挽具	挽具
 挽力	挽力
+挽发	挽髮
 挽回	挽回
 挽回不了	挽回不了
 挽夫	輓夫
@@ -26883,6 +26934,7 @@ const rawPhraseData = `
 放松	放鬆
 放松管制	放鬆管制
 放流水标准	放流水標準
+放炮	放炮
 放烟	放煙
 放烟幕	放煙幕
 放烟幕弹	放煙幕彈
@@ -28494,7 +28546,7 @@ const rawPhraseData = `
 曲学阿世	曲學阿世
 曲室	曲室
 曲宴	曲宴
-曲射炮	曲射炮
+曲射炮	曲射炮 曲射砲
 曲尘	麴塵
 曲尺	曲尺
 曲尺楼梯	曲尺樓梯
@@ -30859,6 +30911,7 @@ const rawPhraseData = `
 榕坛问业	榕壇問業
 榨干	榨乾
 榨油厂	榨油廠
+榴弹炮	榴彈炮 榴彈砲
 榴梿干	榴槤乾
 榴莲	榴蓮
 榴莲干	榴蓮乾
@@ -31172,6 +31225,7 @@ const rawPhraseData = `
 武丑	武丑
 武偃文修	武偃文修
 武后	武后
+武周圣历	武周聖曆
 武器系统	武器系統
 武器级别材料	武器級別材料
 武坛	武壇
@@ -32282,7 +32336,7 @@ const rawPhraseData = `
 波斯里亚	波斯里亞
 波来克	波來克
 波杰曼	波傑曼
-波棱菜	波棱菜
+波棱菜	波稜菜
 波洛克	波洛克
 波浪周期	波浪週期
 波涌云乱	波湧雲亂
@@ -33743,6 +33797,7 @@ const rawPhraseData = `
 火海战术	火海戰術
 火灭烟消	火滅煙消
 火炬松	火炬松
+火炮	火炮 火砲
 火烟	火煙
 火烧云	火燒雲
 火症	火症
@@ -33832,10 +33887,17 @@ const rawPhraseData = `
 炖药	燉藥
 炭水化合物	炭水化合物
 炭疽杆菌	炭疽桿菌
+炮仗	炮仗
+炮兵	炮兵 砲兵
+炮击	炮擊 砲擊
 炮制	炮製
 炮台	炮臺
 炮台山循道卫理中学	炮台山循道衛理中學
+炮弹	炮彈 砲彈
+炮火	炮火 砲火
 炮炼	炮煉
+炮舰	炮艦 砲艦
+炮轰	炮轟 砲轟
 炳烛夜游	炳燭夜遊
 炸出	炸出
 炸毁	炸燬
@@ -35259,6 +35321,7 @@ const rawPhraseData = `
 电码表	電碼表
 电磁干扰	電磁干擾
 电磁振荡	電磁振盪
+电磁炮	電磁炮 電磁砲
 电磁脉冲	電磁脈衝
 电线杆	電線杆
 电缆调制解调器	電纜調製解調器
@@ -36521,6 +36584,7 @@ const rawPhraseData = `
 礼所当然	禮所當然
 礼数周到	禮數周到
 礼斗	禮斗
+礼炮	禮炮 禮砲
 礼赞	禮讚
 礼轻人意重千里送鹅毛	禮輕人意重千里送鵝毛
 社交恐惧症	社交恐懼症
@@ -40500,6 +40564,7 @@ const rawPhraseData = `
 花样游泳	花樣游泳
 花样百出	花樣百出
 花椒面	花椒麪
+花炮	花炮
 花烟馆	花煙館
 花盆里	花盆裏
 花种	花種
@@ -41373,7 +41438,7 @@ const rawPhraseData = `
 菜苔	菜薹
 菜虫	菜蟲
 菜青虫	菜青蟲
-菠棱菜	菠棱菜
+菠棱菜	菠稜菜
 菠菜面	菠菜麪
 菠萝干	菠蘿乾
 菩提流志	菩提流志
@@ -44542,6 +44607,7 @@ const rawPhraseData = `
 辽三彩	遼三彩
 辽太后	遼太后
 辽宁师范大学	遼寧師範大學
+辽应历	遼應曆
 辽沈	遼瀋
 达克	達克
 达克龙	達克龍
@@ -44874,6 +44940,7 @@ const rawPhraseData = `
 迫于	迫於
 迫于形势	迫於形勢
 迫于眉睫	迫於眉睫
+迫击炮	迫擊炮 迫擊砲
 迭出迭入	迭出迭入
 迭有发现	迭有發現
 迭有斩获	迭有斬獲
@@ -47977,6 +48044,7 @@ const rawPhraseData = `
 鞣制	鞣製
 鞭尸	鞭屍
 鞭毛虫	鞭毛蟲
+鞭炮	鞭炮
 鞭虫	鞭蟲
 鞭辟入里	鞭辟入裏
 鞭辟近里	鞭辟近裏
@@ -48708,6 +48776,7 @@ const rawPhraseData = `
 高坛	高壇
 高处不胜寒	高處不勝寒
 高学历	高學歷
+高射炮	高射炮 高射砲
 高尔基复合体	高爾基複合體
 高尔察克	高爾察克
 高层云	高層雲
@@ -49932,7 +50001,7 @@ const rawPhraseExpandedData = `
 已系属于	已繫屬於
 `;
 
-// --- [區塊 C：簡轉繁單字資料 (STCharacters.txt) 更新至 2026-07-01] ---
+// --- [區塊 C：簡轉繁單字資料 (STCharacters.txt) 更新至 2026-12-21] ---
 const rawCharData = `
 # Open Chinese Convert (OpenCC) Dictionary
 # File: STCharacters.txt
@@ -51031,6 +51100,7 @@ const rawCharData = `
 炖	燉
 炜	煒
 炝	熗
+炮	炮 砲
 点	點
 炼	煉 鍊
 炽	熾
@@ -54000,7 +54070,6 @@ const rawTWVariants = `
 皁	皂
 着	著
 睾	睪
-祕	秘
 竈	灶
 糉	粽
 繮	韁
@@ -54057,11 +54126,17 @@ const rawTWVariantsPhrases = `
 # - Use TWPhrases.txt/TWPhrasesRev.txt for Taiwan regional vocabulary
 #   mappings that should be maintained as bidirectional phrase pairs.
 
+刺棱	刺棱
 喫茶小舖	喫茶小舖
 張棟樑	張棟樑
+撲棱	撲棱
+撲棱棱	撲棱棱
 林國樑	林國樑
 林杰樑	林杰樑
+棱登	棱登
+棱等登	棱等登
 楊士樑	楊士樑
+焦棱	焦棱
 牛驥同一皁	牛驥同一皁
 牛驥同皁	牛驥同皁
 純喫茶	純喫茶
@@ -55088,6 +55163,34 @@ if (!isCSVCellSel && (isFilterMode || isMultiSel) && selectedLines > 60000) {
     let csharpThreshold = isJiebaActive ? 4500000 : 9000000;
     if (txtlen > csharpThreshold && txtlen < 2100000000 && !isCSVCellSel && !isMultiSel && !isVerticalSel && !isFilterMode) {
         var scriptDir = ScriptFullName.substring(0, ScriptFullName.lastIndexOf("\\") + 1);
+        var pluginDLL = scriptDir + "BoostCVT_Plugin.dll";
+
+        // 優先呼叫原生 C++ 外掛引擎 BoostCVT_Plugin.dll (零剪貼簿、零 PowerShell、記憶體常駐快取)
+        if (shell.FileExists(pluginDLL)) {
+            var pluginParams = [
+                CURRENT_MODE,
+                ScriptFullName,
+                isSimulate ? "true" : "false",
+                ContextLogic_MODE ? "true" : "false",
+                effectiveVisionLogic ? "true" : "false",
+                Use_ExternalDict ? "true" : "false",
+                isJiebaActive ? "true" : "false",
+                typeof HMM_Word_limit !== "undefined" ? HMM_Word_limit : 50,
+                PhraseExpandedData ? "true" : "false",
+                (typeof CharactersExt !== "undefined" && CharactersExt) ? "true" : "false",
+                txtlen,
+                (typeof editor !== "undefined" && typeof editor.LangID !== "undefined") ? editor.LangID : 0,
+                isShiftPressed ? "1" : "0",
+                isAltPressed ? "1" : "0"
+            ].join("|");
+            try {
+                var pluginFlags = (typeof eePluginUserMessage !== "undefined" ? eePluginUserMessage : 1) |
+                                  (typeof eePluginAbsolutePath !== "undefined" ? eePluginAbsolutePath : 4);
+                var pluginRes = editor.ExecutePlugin(pluginDLL, pluginFlags, 1, pluginParams);
+                if (pluginRes >= 0) return;
+            } catch (e) {}
+        }
+
         var fastMacro = scriptDir + "BoostCVT.jsee";
         var fastEXE   = scriptDir + "BoostCVT.exe";
         var fastDLL = scriptDir + "BoostCVT.dll";
@@ -55192,10 +55295,12 @@ if (!isCSVCellSel && (isFilterMode || isMultiSel) && selectedLines > 60000) {
     if (Use_ExternalDict || isJiebaActive) {
         try {
             let scriptDir = ScriptFullName.substring(0, ScriptFullName.lastIndexOf("\\") + 1);
+            let pluginDLL = scriptDir + "BoostCVT_Plugin.dll";
             let fastMacro = scriptDir + "BoostCVT.jsee";
             let fastEXE = scriptDir + "BoostCVT.exe";
             let fastDLL = scriptDir + "BoostCVT.dll";
-            let backupClip = clipboardData.getData("Text", 0);
+            let backupClip = null;
+            let clipTouched = false;
 
             // 定義內部映射函式
             const mapDictData = (clipStr) => {
@@ -55219,50 +55324,76 @@ if (!isCSVCellSel && (isFilterMode || isMultiSel) && selectedLines > 60000) {
             // 取得豆腐字旗標狀態
             var extFlag = (typeof CharactersExt !== "undefined" && CharactersExt) ? "1" : "0";
 
-            if (isJiebaActive) {
-                // A. 結巴模式：C# (EXE/DLL) 優先
-                if (shell.FileExists(fastEXE) || shell.FileExists(fastDLL)) {
-                    let dictConfig = CURRENT_MODE + "|" + ScriptFullName + "|1|" + (PhraseExpandedData ? "1" : "0") + "|" + extFlag; 
-                    if (shell.FileExists(fastEXE)) {
-                        shell.Run("conhost.exe", 0, true, '--headless "' + fastEXE + '" LOAD_DICT "' + dictConfig + '"');
-                    } else {
-                        shell.Run("conhost.exe", 0, true, "--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"& {[Reflection.Assembly]::LoadFile('" + fastDLL.replace(/\\/g, "/") + "') | Out-Null; [MyTools.TextProcessor]::Convert('LOAD_DICT', '" + dictConfig.replace(/\\/g, "/") + "');}\"");
+            // 優先透過原生 C++ 外掛引擎 BoostCVT_Plugin.dll 讀取外部辭典 (無更新且非結巴時直接回傳 0，完全不碰剪貼簿)
+            if (shell.FileExists(pluginDLL)) {
+                try {
+                    let pluginDictCfg = CURRENT_MODE + "|" + ScriptFullName + "|" + (isJiebaActive ? "1" : "0") + "|" + (PhraseExpandedData ? "1" : "0") + "|" + extFlag;
+                    let pluginFlags = (typeof eePluginUserMessage !== "undefined" ? eePluginUserMessage : 1) |
+                                      (typeof eePluginAbsolutePath !== "undefined" ? eePluginAbsolutePath : 4);
+                    let preClip = clipboardData.getData("Text", 0);
+                    let pluginDictRes = editor.ExecutePlugin(pluginDLL, pluginFlags, 2, pluginDictCfg);
+                    if (pluginDictRes === 0) {
+                        loadSuccess = true;
+                    } else if (pluginDictRes === 1) {
+                        backupClip = preClip;
+                        clipTouched = true;
+                        loadSuccess = mapDictData(clipboardData.getData("Text"));
+                        if (loadSuccess) dictLoadedFromExe = true;
                     }
-                    loadSuccess = mapDictData(clipboardData.getData("Text"));
-                    if (loadSuccess) dictLoadedFromExe = true;
-                }
-                // 若 C# 失敗，則 JS 備援
-                if (!loadSuccess && shell.FileExists(fastMacro)) {
-                    clipboardData.setData("Text", "BoostCVT_LOAD_DICT|" + CURRENT_MODE + "|" + ScriptFullName + "|1|" + (PhraseExpandedData ? "1" : "0") + "|" + extFlag);
-                    editor.ExecuteMacro(fastMacro, eeRunFile | eeMacroSyncOnly);
-                    loadSuccess = (clipboardData.getData("Text") === "0") ? true : mapDictData(clipboardData.getData("Text"));
-                }
-            } 
-            else {
-                // B. 一般外部辭典：JS (BoostCVT.jsee) 優先
-                if (shell.FileExists(fastMacro)) {
-                    clipboardData.setData("Text", "BoostCVT_LOAD_DICT|" + CURRENT_MODE + "|" + ScriptFullName + "|0|" + (PhraseExpandedData ? "1" : "0") + "|" + extFlag);
-                    editor.ExecuteMacro(fastMacro, eeRunFile | eeMacroSyncOnly);
-                    let jsRes = clipboardData.getData("Text");
-                    if (jsRes === "0") { loadSuccess = true; } 
-                    else { loadSuccess = mapDictData(jsRes); }
-                }
-                // 若 JS 失敗，則 C# 備援
-                if (!loadSuccess && (shell.FileExists(fastEXE) || shell.FileExists(fastDLL))) {
-                    let dictConfig = CURRENT_MODE + "|" + ScriptFullName + "|0|" + (PhraseExpandedData ? "1" : "0") + "|" + extFlag;
-                    if (shell.FileExists(fastEXE)) {
-                        shell.Run("conhost.exe", 0, true, '--headless "' + fastEXE + '" LOAD_DICT "' + dictConfig + '"');
-                    } else {
-                        shell.Run("conhost.exe", 0, true, "--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"& {[Reflection.Assembly]::LoadFile('" + fastDLL.replace(/\\/g, "/") + "') | Out-Null; [MyTools.TextProcessor]::Convert('LOAD_DICT', '" + dictConfig.replace(/\\/g, "/") + "');}\"");
+                } catch (e) {}
+            }
+
+            if (!loadSuccess) {
+                backupClip = clipboardData.getData("Text", 0);
+                clipTouched = true;
+
+                if (isJiebaActive) {
+                    // A. 結巴模式：C# (EXE/DLL) 優先
+                    if (shell.FileExists(fastEXE) || shell.FileExists(fastDLL)) {
+                        let dictConfig = CURRENT_MODE + "|" + ScriptFullName + "|1|" + (PhraseExpandedData ? "1" : "0") + "|" + extFlag; 
+                        if (shell.FileExists(fastEXE)) {
+                            shell.Run("conhost.exe", 0, true, '--headless "' + fastEXE + '" LOAD_DICT "' + dictConfig + '"');
+                        } else {
+                            shell.Run("conhost.exe", 0, true, "--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"& {[Reflection.Assembly]::LoadFile('" + fastDLL.replace(/\\/g, "/") + "') | Out-Null; [MyTools.TextProcessor]::Convert('LOAD_DICT', '" + dictConfig.replace(/\\/g, "/") + "');}\"");
+                        }
+                        loadSuccess = mapDictData(clipboardData.getData("Text"));
+                        if (loadSuccess) dictLoadedFromExe = true;
                     }
-                    loadSuccess = mapDictData(clipboardData.getData("Text"));
-                    if (loadSuccess) dictLoadedFromExe = true;
+                    // 若 C# 失敗，則 JS 備援
+                    if (!loadSuccess && shell.FileExists(fastMacro)) {
+                        clipboardData.setData("Text", "BoostCVT_LOAD_DICT|" + CURRENT_MODE + "|" + ScriptFullName + "|1|" + (PhraseExpandedData ? "1" : "0") + "|" + extFlag);
+                        editor.ExecuteMacro(fastMacro, eeRunFile | eeMacroSyncOnly);
+                        loadSuccess = (clipboardData.getData("Text") === "0") ? true : mapDictData(clipboardData.getData("Text"));
+                    }
+                } 
+                else {
+                    // B. 一般外部辭典：JS (BoostCVT.jsee) 優先
+                    if (shell.FileExists(fastMacro)) {
+                        clipboardData.setData("Text", "BoostCVT_LOAD_DICT|" + CURRENT_MODE + "|" + ScriptFullName + "|0|" + (PhraseExpandedData ? "1" : "0") + "|" + extFlag);
+                        editor.ExecuteMacro(fastMacro, eeRunFile | eeMacroSyncOnly);
+                        let jsRes = clipboardData.getData("Text");
+                        if (jsRes === "0") { loadSuccess = true; } 
+                        else { loadSuccess = mapDictData(jsRes); }
+                    }
+                    // 若 JS 失敗，則 C# 備援
+                    if (!loadSuccess && (shell.FileExists(fastEXE) || shell.FileExists(fastDLL))) {
+                        let dictConfig = CURRENT_MODE + "|" + ScriptFullName + "|0|" + (PhraseExpandedData ? "1" : "0") + "|" + extFlag;
+                        if (shell.FileExists(fastEXE)) {
+                            shell.Run("conhost.exe", 0, true, '--headless "' + fastEXE + '" LOAD_DICT "' + dictConfig + '"');
+                        } else {
+                            shell.Run("conhost.exe", 0, true, "--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"& {[Reflection.Assembly]::LoadFile('" + fastDLL.replace(/\\/g, "/") + "') | Out-Null; [MyTools.TextProcessor]::Convert('LOAD_DICT', '" + dictConfig.replace(/\\/g, "/") + "');}\"");
+                        }
+                        loadSuccess = mapDictData(clipboardData.getData("Text"));
+                        if (loadSuccess) dictLoadedFromExe = true;
+                    }
                 }
             }
 
-            // 釋放記憶體並還原剪貼簿
-            clipboardData.clearData("Text", 0);
-            if (backupClip !== null) clipboardData.setData("Text", backupClip);
+            // 釋放記憶體並還原剪貼簿 (僅在有動到剪貼簿時執行)
+            if (clipTouched) {
+                clipboardData.clearData("Text", 0);
+                if (backupClip !== null) clipboardData.setData("Text", backupClip);
+            }
 
         } catch(e) {}
     }
