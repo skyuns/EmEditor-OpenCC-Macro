@@ -4,7 +4,7 @@
 #icon="TW2SP.ico"
 
 /**
- * Project: OpenCC for EmEditor Macro v0.46
+ * Project: OpenCC for EmEditor Macro v0.46.1
  * Author: skyuns (https://github.com/skyuns/EmEditor-OpenCC-Macro 備援: https://gitcode.com/skyuns/EmEditor-OpenCC-Macro)
  * This macro provides foundational conversion based on the OpenCC core lexicon. Note that results may vary from the official implementation.
  * Data Source: OpenCC (https://github.com/BYVoid/OpenCC)
@@ -28,7 +28,7 @@ const Ctrl_Action = "Use_Jieba"; // Ctrl 鍵偵測行為設定 ("Simulator_MODE"
 const isSegmentDisplay = (shell.GetKeyState(0x14) & 1); // 結巴分詞顯示開關 (使用 Caps Lock 作為實體開關)
 const HMM_Word_limit = 50; // HMM 模型啟動上限字數
 
-// --- [區塊 A：台灣用語 -> 大陸用語 (TWPhrasesRev.txt) 更新至 2026-06-25] ---
+// --- [區塊 A：台灣用語 -> 大陸用語 (TWPhrasesRev.txt) 更新至 2026-12-25] ---
 const rawPhraseData = `
 # Open Chinese Convert (OpenCC) Dictionary
 # File: TWPhrasesRev.txt
@@ -375,6 +375,8 @@ SQL隱碼攻擊	SQL注入 SQL注入攻擊
 影像	圖像
 影印	複印
 影片	視頻
+影片頻寬度	視頻帶寬度
+影視頻道	影視頻道
 彼得·傑克森	彼得·傑克遜
 後勤支援	後勤支持
 後天免疫缺乏症候群	獲得性免疫缺陷綜合徵
@@ -568,6 +570,7 @@ SQL隱碼攻擊	SQL注入 SQL注入攻擊
 磁碟	磁盤
 磁碟機代號	盤符
 磁軌	磁道
+社交互動	社交互動
 社區	社區
 社群	社區
 福斯汽車	大衆汽車 大衆公司
@@ -710,6 +713,7 @@ SQL隱碼攻擊	SQL注入 SQL注入攻擊
 行程	行程 進程
 行程管理	進程管理
 行程間通訊	進程間通信
+衛視頻道	衛視頻道
 衣索比亞	埃塞俄比亞
 表示式	表達式
 裝置	設備
@@ -758,6 +762,7 @@ SQL隱碼攻擊	SQL注入 SQL注入攻擊
 資料來源	數據源
 資料倉儲	數據倉庫
 資料包	數據報
+資料報表	數據報表
 資料夾	文件夾
 資料庫	數據庫
 資料探勘	數據挖掘
@@ -860,6 +865,7 @@ SQL隱碼攻擊	SQL注入 SQL注入攻擊
 電腦斷層	計算機斷層
 電腦科學	計算機科學
 電腦程式	計算機程序
+電視頻道	電視頻道
 霍洛維茲	霍洛維茨
 非同步	異步
 韋本	韋伯恩
@@ -868,11 +874,13 @@ SQL隱碼攻擊	SQL注入 SQL注入攻擊
 韓德爾	亨德爾
 音效卡	聲卡
 音訊	音頻
+音訊頻寬度	音頻帶寬度
 頁尾	頁腳
 頁首	頁眉
 預設	預設 默認 缺省
 預設值	默認值
 頻寬	帶寬
+頻帶寬度	頻帶寬度
 類别範本	類模板
 類比	模擬
 類比電子	模擬電子

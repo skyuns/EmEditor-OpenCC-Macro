@@ -4,7 +4,7 @@
 #icon="T2S.ico"
 
 /**
- * Project: OpenCC for EmEditor Macro v0.46
+ * Project: OpenCC for EmEditor Macro v0.46.1
  * Author: skyuns (https://github.com/skyuns/EmEditor-OpenCC-Macro 備援: https://gitcode.com/skyuns/EmEditor-OpenCC-Macro)
  * This macro provides foundational conversion based on the OpenCC core lexicon. Note that results may vary from the official implementation.
  * Data Source: OpenCC (https://github.com/BYVoid/OpenCC)
