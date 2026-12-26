@@ -655,9 +655,9 @@ extern "C" void __stdcall OnCommand(HWND hwndView) {
         UINT langId = static_cast<UINT>(Editor_Info(hwndView, EI_GET_LANGUAGE, 0));
         const wchar_t* msg = PickLang(
             langId,
-            L"ℹ️ BoostCVT_Plugin v0.46.0 Native Engine is ready. Please run T2S.jsee / S2T.jsee macro.",
-            L"ℹ️ BoostCVT_Plugin v0.46.0 原生引擎已就緒，請直接執行 T2S.jsee / S2T.jsee 巨集呼叫。",
-            L"ℹ️ BoostCVT_Plugin v0.46.0 原生引擎已就绪，请直接运行 T2S.jsee / S2T.jsee 宏调用。"
+            L"ℹ️ BoostCVT_Plugin v0.46.2 Native Engine is ready. Please run T2S.jsee / S2T.jsee macro.",
+            L"ℹ️ BoostCVT_Plugin v0.46.2 原生引擎已就緒，請直接執行 T2S.jsee / S2T.jsee 巨集呼叫。",
+            L"ℹ️ BoostCVT_Plugin v0.46.2 原生引擎已就绪，请直接运行 T2S.jsee / S2T.jsee 宏调用。"
         );
         Editor_SetStatusW(hwndView, msg, 0);
     }
@@ -703,10 +703,10 @@ extern "C" LRESULT __stdcall PlugInProc(HWND hwnd, UINT nMsg, WPARAM wParam, LPA
         return CopyStringA(reinterpret_cast<LPSTR>(lParam), static_cast<size_t>(wParam), "BoostCVT_Plugin");
 
     case EP_GET_VERSIONW:
-        return CopyStringW(reinterpret_cast<LPWSTR>(lParam), static_cast<size_t>(wParam), L"0.46.0");
+        return CopyStringW(reinterpret_cast<LPWSTR>(lParam), static_cast<size_t>(wParam), L"0.46.2");
 
     case EP_GET_VERSIONA:
-        return CopyStringA(reinterpret_cast<LPSTR>(lParam), static_cast<size_t>(wParam), "0.46.0");
+        return CopyStringA(reinterpret_cast<LPSTR>(lParam), static_cast<size_t>(wParam), "0.46.2");
 
     case EP_GET_MENU_TEXT:
         return CopyStringW(reinterpret_cast<LPWSTR>(lParam), static_cast<size_t>(wParam), L"BoostCVT Native Engine");

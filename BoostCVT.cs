@@ -1,4 +1,4 @@
-// Project: OpenCC for EmEditor Macro v0.45 BoostCVT (Performance Optimized)
+// Project: OpenCC for EmEditor Macro v0.46.2 BoostCVT (Performance Optimized)
 // Author: skyuns (https://github.com/skyuns/EmEditor-OpenCC-Macro 備援: https://gitcode.com/skyuns/EmEditor-OpenCC-Macro)
 // Purpose: 多執行緒高速繁簡轉換 BoostCVT 增壓引擎，專為處理 EmEditor 大規模文字設計，支援結巴分詞、語法邏輯與動態詞典載入。
 // Note: BoostCVT 加速組件為選配項目，僅在大規模文字且組件存在時啟動。使用者可視需求自由部署，只需 EXE 或 DLL 其中一種即可；使用時須經由 .jsee 腳本驅動，不支援獨立運作。
@@ -23,8 +23,8 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyCompany("skyuns")]
 [assembly: AssemblyProduct("BoostCVT")]
 [assembly: AssemblyCopyright("Copyright © 2026 skyuns (天匀). All rights reserved.")]
-[assembly: AssemblyVersion("0.45.1.0")]
-[assembly: AssemblyFileVersion("0.45.1.0")]
+[assembly: AssemblyVersion("0.46.2.0")]
+[assembly: AssemblyFileVersion("0.46.2.0")]
 
 namespace MyTools {
     public class TextProcessor {
@@ -1845,7 +1845,7 @@ namespace MyTools {
                     string fUserDict = needJieba ? "user.dict.utf8" : "";
                     string fHmm = needJieba ? "hmm_model.utf8" : "";
 
-                    if (dictMode == "T2S") { fPhrase = "TSPhrases.txt"; fChar = "TSCharacters.txt"; fTWVariants = "TWVariants.txt"; fPhraseExp = "T2SrawPhraseExpandedData.txt"; fException = "T2SrawExceptionData.txt"; fTWVariantsPhrases = ""; }
+                    if (dictMode == "T2S") { fPhrase = "TSPhrases.txt"; fChar = "TSCharacters.txt"; fTWVariants = "TWVariants.txt"; fPhraseExp = "T2SrawPhraseExpandedData.txt"; fException = "T2SrawExceptionData.txt"; fTWVariantsPhrases = "TWVariantsRevPhrases.txt"; }
                     else if (dictMode == "S2T") { fPhrase = "STPhrases.txt"; fChar = "STCharacters.txt"; fTWVariants = "TWVariants.txt"; fPhraseExp = "S2TrawPhraseExpandedData.txt"; fException = "S2TrawExceptionData.txt"; }
                     else if (dictMode == "S2TE") { fPhrase = "STPhrases.txt"; fChar = "STCharacters.txt"; fTWVariants = "TWVariants.txt"; fPhraseExp = "S2TErawPhraseExpandedData.txt"; fException = "S2TrawExceptionData.txt"; }
                     else if (dictMode == "S2TWP") { fPhrase = "TWPhrases.txt"; fPhraseExp = "S2TWPrawPhraseExpandedData.txt"; fTWVariantsPhrases = ""; }
@@ -1894,7 +1894,7 @@ namespace MyTools {
                     string jiebaData = LoadData("rawJiebaData", fJieba, mustReadJieba);
                     string userDictData = LoadData("rawUserDictData", fUserDict, mustReadUser);
                     string hmmData = LoadData("rawHmmData", fHmm, mustReadHmm);
-                    string twVariantsPhrasesData = LoadData("rawTWVariantsPhrases", fTWVariantsPhrases, false);
+                    string twVariantsPhrasesData = LoadData(dictMode == "T2S" ? "rawTWVariantsRevPhrases" : "rawTWVariantsPhrases", fTWVariantsPhrases, false);
 
                     if (charactersExt && !string.IsNullOrEmpty(charData)) {
                         StringBuilder cleanCharSb = new StringBuilder(charData.Length);
@@ -2004,7 +2004,7 @@ namespace MyTools {
                 string fileUserDict = isJiebaActive ? "user.dict.utf8" : "";
                 string fileHmm = isJiebaActive ? "hmm_model.utf8" : "";
 
-                if (mode == "T2S") { filePhrase = "TSPhrases.txt"; fileChar = "TSCharacters.txt"; fileTWVariants = "TWVariants.txt"; filePhraseExp = "T2SrawPhraseExpandedData.txt"; fileException = "T2SrawExceptionData.txt"; fileTWVariantsPhrases = ""; }
+                if (mode == "T2S") { filePhrase = "TSPhrases.txt"; fileChar = "TSCharacters.txt"; fileTWVariants = "TWVariants.txt"; filePhraseExp = "T2SrawPhraseExpandedData.txt"; fileException = "T2SrawExceptionData.txt"; fileTWVariantsPhrases = "TWVariantsRevPhrases.txt"; }
                 else if (mode == "S2T") { filePhrase = "STPhrases.txt"; fileChar = "STCharacters.txt"; fileTWVariants = "TWVariants.txt"; filePhraseExp = "S2TrawPhraseExpandedData.txt"; fileException = "S2TrawExceptionData.txt"; }
                 else if (mode == "S2TE") { filePhrase = "STPhrases.txt"; fileChar = "STCharacters.txt"; fileTWVariants = "TWVariants.txt"; filePhraseExp = "S2TErawPhraseExpandedData.txt"; fileException = "S2TrawExceptionData.txt"; }
                 else if (mode == "S2TWP") { filePhrase = "TWPhrases.txt"; filePhraseExp = "S2TWPrawPhraseExpandedData.txt"; fileTWVariantsPhrases = ""; }
@@ -2032,7 +2032,7 @@ namespace MyTools {
                 string rawJiebaDataStr = LoadSmartBlock("rawJiebaData", fileJieba, isJiebaActive);
                 string rawUserDictDataStr = LoadSmartBlock("rawUserDictData", fileUserDict, isJiebaActive);
                 string rawHmmDataStr = LoadSmartBlock("rawHmmData", fileHmm, isJiebaActive);
-                string rawTWVariantsPhrasesStr = LoadSmartBlock("rawTWVariantsPhrases", fileTWVariantsPhrases, false);
+                string rawTWVariantsPhrasesStr = LoadSmartBlock(mode == "T2S" ? "rawTWVariantsRevPhrases" : "rawTWVariantsPhrases", fileTWVariantsPhrases, false);
 
                 if (string.IsNullOrEmpty(rawPhraseDataStr) && string.IsNullOrEmpty(rawCharDataStr) && (isS2T || isT2S)) {
                     MessageBox.Show("Dictionary data missing.", "BoostCVT", MessageBoxButtons.OK);
@@ -2054,7 +2054,9 @@ namespace MyTools {
 
                 var finalDict = new Dictionary<string, string>(8192, StringComparer.Ordinal);
                 var exceptionMap = new Dictionary<string, string>(64, StringComparer.Ordinal);
+                var lockedKeys = new HashSet<string>(StringComparer.Ordinal);
                 var variantMap = new Dictionary<char, char>(128);
+                var twFwdMap = new Dictionary<char, char>(128);
 
                 var twPhrasesMap = new Dictionary<string, string>(StringComparer.Ordinal);
                 var reverseCharMap = new Dictionary<char, string>();
@@ -2063,12 +2065,15 @@ namespace MyTools {
                     ParseSimpleTabLines(rawTWVariantsStr, (string k, string v) => {
                         if (k.Length > 0 && v.Length > 0) {
                             if (isS2T) variantMap[k[0]] = v[0];
-                            else variantMap[v[0]] = k[0];
+                            else {
+                                if (!variantMap.ContainsKey(v[0])) variantMap[v[0]] = k[0];
+                                if (k[0] != v[0] && !twFwdMap.ContainsKey(k[0])) twFwdMap[k[0]] = v[0];
+                            }
                         }
                     }, true);
                 }
 
-                if (isS2T && !isAlt && !isShift && !string.IsNullOrEmpty(rawTWVariantsPhrasesStr)) {
+                if ((isS2T || isT2S) && !isAlt && !isShift && !string.IsNullOrEmpty(rawTWVariantsPhrasesStr)) {
                     ParseSimpleTabLines(rawTWVariantsPhrasesStr, (string k, string v) => {
                         if (k.Length > 0 && v.Length > 0) twPhrasesMap[k] = v;
                     }, true);
@@ -2098,13 +2103,15 @@ namespace MyTools {
                     ParseSimpleTabLines(rawExceptionDataStr, (string k, string v) => {
                         exceptionMap[k] = v;
                         exceptionMap[v] = v;
+                        lockedKeys.Add(k);
+                        lockedKeys.Add(v);
                     }, false);
                 }
 
                 bool needReverseCharMap = isS2T && !isAlt && !isShift && twPhrasesMap.Count > 0;
                 bool hasContextAnchors = isCtx && !isShift && ContextLogicAnchors.Count > 0;
 
-                Action<string, bool> parseMainData = (data, isCharFile) => {
+                Action<string, bool, bool> parseMainData = (data, isCharFile, isLockedDict) => {
                     if (string.IsNullOrEmpty(data)) return;
                     int dataLen = data.Length;
                     int pos = 0;
@@ -2207,10 +2214,11 @@ namespace MyTools {
 
                         string target;
                         if (!exceptionMap.TryGetValue(key, out target)) {
-                            if (!twPhrasesMap.TryGetValue(firstTarget, out target)) {
+                            if (!isS2T || !twPhrasesMap.TryGetValue(firstTarget, out target)) {
                                 target = applyTWVariants(firstTarget);
                             }
                         }
+                        if (isLockedDict && isT2S) lockedKeys.Add(key);
                         if (!finalDict.ContainsKey(key)) finalDict[key] = target;
 
                         if (valPartForReverse != null && valPartForReverse.Length > 0) {
@@ -2231,12 +2239,12 @@ namespace MyTools {
                 };
 
                 if (!isShift) {
-                    parseMainData(rawExceptionDataStr, false);
-                    parseMainData(rawPhraseExpandedDataStr, false);
+                    parseMainData(rawExceptionDataStr, false, true);
+                    parseMainData(rawPhraseExpandedDataStr, false, true);
                 }
-                parseMainData(rawPhraseDataStr, false);
+                parseMainData(rawPhraseDataStr, false, false);
                 if (mode.IndexOf("S2TWP") == -1 && mode.IndexOf("TW2SP") == -1) {
-                    parseMainData(rawCharDataStr, true);
+                    parseMainData(rawCharDataStr, true, false);
                 }
 
                 // 僅載入一次 PhraseLogic，並直接套用 applyTWVariants
@@ -2273,12 +2281,73 @@ namespace MyTools {
                         if (!finalDict.ContainsKey(vK)) finalDict[vK] = kvp.Value.ToString();
                     }
                 } else if (isT2S && !isAlt && !isShift) {
+                    var baseTS = new Dictionary<string, string>(finalDict, StringComparer.Ordinal);
+                    int maxBaseLen = 1;
+                    foreach (var k in baseTS.Keys) {
+                        if (k.Length > maxBaseLen) maxBaseLen = k.Length;
+                    }
+                    Func<string, string> applyBaseTS = (str) => {
+                        StringBuilder sb = new StringBuilder(str.Length);
+                        int idx = 0, n = str.Length;
+                        while (idx < n) {
+                            bool matched = false;
+                            int tryMax = Math.Min(maxBaseLen, n - idx);
+                            for (int l = tryMax; l >= 2; l--) {
+                                string sub = str.Substring(idx, l);
+                                string mapped;
+                                if (baseTS.TryGetValue(sub, out mapped)) {
+                                    sb.Append(mapped);
+                                    idx += l;
+                                    matched = true;
+                                    break;
+                                }
+                            }
+                            if (!matched) {
+                                string ch = str[idx].ToString();
+                                string mapped;
+                                sb.Append(baseTS.TryGetValue(ch, out mapped) ? mapped : ch);
+                                idx++;
+                            }
+                        }
+                        return sb.ToString();
+                    };
+                    // 1) TWVariantsRevPhrases takes priority over baseTS
+                    foreach (var kvp in twPhrasesMap) {
+                        if (!lockedKeys.Contains(kvp.Key)) {
+                            finalDict[kvp.Key] = applyBaseTS(kvp.Value);
+                        }
+                    }
+                    // 2) TWVariantsRev single chars override TSCharacters (e.g. 顎->齶->腭, 鯰->鮎->鲇, 著->着, 么->幺)
                     foreach (var kvp in variantMap) {
-                        string twChar = kvp.Key.ToString(); string genericChar = kvp.Value.ToString();
-                        if (!finalDict.ContainsKey(twChar)) {
-                            string genericTarget;
-                            if (finalDict.TryGetValue(genericChar, out genericTarget)) finalDict[twChar] = genericTarget;
-                            else finalDict[twChar] = genericChar;
+                        if (kvp.Key != kvp.Value) {
+                            string twChar = kvp.Key.ToString();
+                            if (!lockedKeys.Contains(twChar)) {
+                                string genericChar = kvp.Value.ToString();
+                                string genericTarget;
+                                finalDict[twChar] = baseTS.TryGetValue(genericChar, out genericTarget) ? genericTarget : genericChar;
+                            }
+                        }
+                    }
+                    // 3) Derived TW-variant keys for multi-char TSPhrases
+                    if (twFwdMap.Count > 0) {
+                        foreach (var kvp in baseTS) {
+                            if (kvp.Key.Length < 2) continue;
+                            bool hasTw = false;
+                            char[] chars = kvp.Key.ToCharArray();
+                            for (int idx = 0; idx < chars.Length; idx++) {
+                                char twCh;
+                                if (twFwdMap.TryGetValue(chars[idx], out twCh)) {
+                                    chars[idx] = twCh;
+                                    hasTw = true;
+                                }
+                            }
+                            if (hasTw) {
+                                string tk = new string(chars);
+                                if (!finalDict.ContainsKey(tk)) {
+                                    string exVal;
+                                    finalDict[tk] = exceptionMap.TryGetValue(tk, out exVal) ? exVal : kvp.Value;
+                                }
+                            }
                         }
                     }
                 }

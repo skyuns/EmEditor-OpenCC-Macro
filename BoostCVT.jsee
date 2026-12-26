@@ -1,6 +1,6 @@
 #language="JScript"
 
-// Project: OpenCC for EmEditor Macro v0.45 BoostCVT
+// Project: OpenCC for EmEditor Macro v0.46.2 BoostCVT
 // Author: skyuns (https://github.com/skyuns/EmEditor-OpenCC-Macro 備援: https://gitcode.com/skyuns/EmEditor-OpenCC-Macro)
 // Purpose: 中介加速腳本，負責執行智慧切塊並呼叫 BoostCVT 增壓引擎，全程透過剪貼簿進行資料交換，以自動變速方式進行大規模文字的多執行緒高速繁簡轉換。
 // Note: 加速組件為選配項目，僅在大規模文字且組件存在時啟動。使用者可視需求自由部署，只需 EXE 或 DLL 其中一種即可；使用時須經由 .jsee 腳本驅動，不支援獨立運作。
@@ -51,7 +51,7 @@ if (configData && configData.indexOf("BoostCVT_LOAD_DICT|") === 0) {
     var fPhrase = "", fChar = "", fVariant = "TWVariants.txt", fPhraseExp = "", fException = "";
     var fTWVariantsPhrases = "TWVariantsPhrases.txt"; // 新增 TWVariantsPhrases
 
-    if (dictMode === "T2S") { fPhrase = "TSPhrases.txt"; fChar = "TSCharacters.txt"; fPhraseExp = "T2SrawPhraseExpandedData.txt"; fException = "T2SrawExceptionData.txt"; }
+    if (dictMode === "T2S") { fPhrase = "TSPhrases.txt"; fChar = "TSCharacters.txt"; fPhraseExp = "T2SrawPhraseExpandedData.txt"; fException = "T2SrawExceptionData.txt"; fTWVariantsPhrases = "TWVariantsRevPhrases.txt"; }
     else if (dictMode === "S2T" || dictMode === "S2TE") {
         fPhrase = "STPhrases.txt"; fChar = "STCharacters.txt";
         fPhraseExp = (dictMode === "S2TE") ? "S2TErawPhraseExpandedData.txt" : "S2TrawPhraseExpandedData.txt";

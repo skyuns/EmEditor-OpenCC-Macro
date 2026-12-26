@@ -15,12 +15,12 @@ BEGIN
     IDS_MENU_TEXT       "BoostCVT Native Engine"
     IDS_STATUS_MESSAGE  "BoostCVT Native C++ Multi-Threaded OpenCC Engine for EmEditor"
     IDS_PLUGIN_NAME     "BoostCVT_Plugin"
-    IDS_PLUGIN_VERSION  "0.46.0"
+    IDS_PLUGIN_VERSION  "0.46.2"
 END
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 0,46,0,0
- PRODUCTVERSION 0,46,0,0
+ FILEVERSION 0,46,2,0
+ PRODUCTVERSION 0,46,2,0
  FILEFLAGSMASK 0x3fL
  FILEFLAGS 0x0L
  FILEOS 0x40004L
@@ -33,11 +33,11 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "skyuns\0"
             VALUE "FileDescription", "BoostCVT Native EmEditor Plug-in (C++17 Multi-Threaded OpenCC Engine)\0"
-            VALUE "FileVersion", "0.46.0.0\0"
+            VALUE "FileVersion", "0.46.2.0\0"
             VALUE "InternalName", "BoostCVT_Plugin.dll\0"
             VALUE "OriginalFilename", "BoostCVT_Plugin.dll\0"
             VALUE "ProductName", "BoostCVT Plugin for EmEditor\0"
-            VALUE "ProductVersion", "0.46.0.0\0"
+            VALUE "ProductVersion", "0.46.2.0\0"
         END
     END
     BLOCK "VarFileInfo"

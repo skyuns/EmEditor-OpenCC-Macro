@@ -2,6 +2,14 @@
 
 所有關於 OpenCC for EmEditor 巨集的重大變更與更新都會記錄於此文件中。
 
+## [v0.46.2] - TW2S 對齊 OpenCC（TWVariantsRev 優先序與 TWVariantsRevPhrases） 2026-12-26
+
+* **修正：TW2S 台灣異體字反向轉換對齊官方 OpenCC**
+  調整 `T2S.jsee`、`S2T.jsee`、`S2TWP.jsee`、`TW2SP.jsee`、`BoostCVT.jsee`、`BoostCVT.cs` 與 `plugin/BoostCVT_Core.hpp`：將 `TWVariantsRev` 反向單字優先序移至 `TSCharacters` 之前（修正 `顎→腭`、`鯰→鲇` 等）、於 `T2S.jsee` 位元組級嵌入官方 `TWVariantsRevPhrases.txt`（1,130 筆，修正 `著作`/`著名`/`著書` 等防護短語，支援 `dictionary/TWVariantsRevPhrases.txt` 外部覆寫），並補齊多字 `TSPhrases` 衍生之台灣字形鍵（不影響 `Alt` 純 T2S 與 `F` 區）。
+
+* **文件與版本同步**
+  統一相關檔案版本號為 `v0.46.2`；更新 `README.md` 效能評測表（實測 `EmEditor 官方外掛` 與 `OpenCC_T2S.dll` 外掛皆約 2 秒、`opencc-1.4.2-dev54 (553a897)`）、功能支援度比對表與 `dictionary/` 說明。由 Antigravity 代理更新與發布。
+
 ## [v0.46.0] - Native C++ EmEditor 原生外掛雙棲架構與 MSVC 自動化建置 2026-12-21
 
 * **新增：原生 64 位元外掛與雙棲轉換架構 (Native C++ Plugin & Dual-Engine Architecture)**

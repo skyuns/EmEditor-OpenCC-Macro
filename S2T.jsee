@@ -4,7 +4,7 @@
 #icon="S2T.ico"
 
 /**
- * Project: OpenCC for EmEditor Macro v0.46.1
+ * Project: OpenCC for EmEditor Macro v0.46.2
  * Author: skyuns (https://github.com/skyuns/EmEditor-OpenCC-Macro 備援: https://gitcode.com/skyuns/EmEditor-OpenCC-Macro)
  * This macro provides foundational conversion based on the OpenCC core lexicon. Note that results may vary from the official implementation.
  * Data Source: OpenCC (https://github.com/BYVoid/OpenCC)
@@ -55414,7 +55414,11 @@ if (!isCSVCellSel && (isFilterMode || isMultiSel) && selectedLines > 60000) {
     currentTWVariants = currentTWVariants || (typeof rawTWVariants !== "undefined" ? rawTWVariants : "");
     currentPhraseExpandedData = currentPhraseExpandedData || (typeof rawPhraseExpandedData !== "undefined" ? rawPhraseExpandedData : "");
     currentExceptionData = currentExceptionData || (typeof rawExceptionData !== "undefined" ? rawExceptionData : "");
-    currentTWVariantsPhrases = currentTWVariantsPhrases || (typeof rawTWVariantsPhrases !== "undefined" ? rawTWVariantsPhrases : "");
+    if (CURRENT_MODE === "T2S") {
+        currentTWVariantsPhrases = currentTWVariantsPhrases || (typeof rawTWVariantsRevPhrases !== "undefined" ? rawTWVariantsRevPhrases : "");
+    } else {
+        currentTWVariantsPhrases = currentTWVariantsPhrases || (typeof rawTWVariantsPhrases !== "undefined" ? rawTWVariantsPhrases : "");
+    }
 
     if (typeof PhraseExpandedData !== "undefined" && !PhraseExpandedData) currentPhraseExpandedData = "";
 
@@ -55422,10 +55426,12 @@ if (!isCSVCellSel && (isFilterMode || isMultiSel) && selectedLines > 60000) {
     if (isJiebaActive && !currentJiebaData) isJiebaActive = false;
 
     const variantMap = new Map();
+    const twFwdMap = new Map();
     const finalDict = new Map();
 
     const exceptionSet = new Set();
     const exceptionMap = new Map();
+    const lockedKeys = new Set();
 
     const reverseCharMap = new Map();
     const twPhrasesMap = new Map();
@@ -55444,6 +55450,8 @@ if (!isCSVCellSel && (isFilterMode || isMultiSel) && selectedLines > 60000) {
             exceptionSet.add(target);
             exceptionMap.set(key, target);
             exceptionMap.set(target, target);
+            lockedKeys.add(key);
+            lockedKeys.add(target);
         }
     } catch(e) {}
 }
@@ -55470,7 +55478,8 @@ if (!isCSVCellSel && (isFilterMode || isMultiSel) && selectedLines > 60000) {
             if (isS2TVariant) {
                 variantMap.set(k, v);
             } else if (isT2SVariant) {
-                variantMap.set(v, k); // 反向映射：繁轉簡
+                if (!variantMap.has(v)) variantMap.set(v, k); // 反向映射：繁轉簡（不覆蓋先出現者，如 @reverse-prefer: 梁）
+                if (k !== v && !twFwdMap.has(k)) twFwdMap.set(k, v);
             }
         }
     } catch(e) {}
@@ -55501,7 +55510,7 @@ if (!isCSVCellSel && (isFilterMode || isMultiSel) && selectedLines > 60000) {
         return res;
     };
 
-    const parseMainData = (rawStr, isCharDict = false) => {
+    const parseMainData = (rawStr, isCharDict = false, isLockedDict = false) => {
         if (!rawStr) return;
         const lines = rawStr.split("\n");
         let lastLineWasTofuRisk = false; 
@@ -55555,8 +55564,11 @@ if (!isCSVCellSel && (isFilterMode || isMultiSel) && selectedLines > 60000) {
 
             let target = (exceptionMap && exceptionMap.has(key)) 
                          ? exceptionMap.get(key) 
-                         : (twPhrasesMap.has(firstTarget) ? twPhrasesMap.get(firstTarget) : applyTWVariants(firstTarget));
+                         : (isS2TVariant && twPhrasesMap.has(firstTarget) ? twPhrasesMap.get(firstTarget) : applyTWVariants(firstTarget));
 
+            if (isLockedDict && isT2SVariant) {
+                lockedKeys.add(key);
+            }
             if (!finalDict.has(key)) {
                 finalDict.set(key, target);
             }
@@ -55576,8 +55588,8 @@ if (!isCSVCellSel && (isFilterMode || isMultiSel) && selectedLines > 60000) {
     };
 
     if (!isShiftPressed) {
-        if (typeof currentExceptionData !== "undefined") try { parseMainData(currentExceptionData); } catch(e){}
-        if (typeof currentPhraseExpandedData !== "undefined") try { parseMainData(currentPhraseExpandedData); } catch(e){}
+        if (typeof currentExceptionData !== "undefined") try { parseMainData(currentExceptionData, false, true); } catch(e){}
+        if (typeof currentPhraseExpandedData !== "undefined") try { parseMainData(currentPhraseExpandedData, false, true); } catch(e){}
     }
     try { if (typeof currentPhraseData !== "undefined") parseMainData(currentPhraseData); } catch(e){}
 
@@ -55610,12 +55622,64 @@ if (!isCSVCellSel && (isFilterMode || isMultiSel) && selectedLines > 60000) {
             if (!finalDict.has(vKey)) finalDict.set(vKey, vTarget);
         }
     } else if (isT2SVariant) {
+        const baseTS = new Map(finalDict);
+        let maxBaseLen = 1;
+        for (let k of baseTS.keys()) {
+            if (k.length > maxBaseLen) maxBaseLen = k.length;
+        }
+        const applyBaseTS = (str) => {
+            let out = "";
+            let i = 0;
+            const n = str.length;
+            while (i < n) {
+                let matched = false;
+                const tryMax = Math.min(maxBaseLen, n - i);
+                for (let l = tryMax; l >= 2; l--) {
+                    const sub = str.substring(i, i + l);
+                    if (baseTS.has(sub)) {
+                        out += baseTS.get(sub);
+                        i += l;
+                        matched = true;
+                        break;
+                    }
+                }
+                if (!matched) {
+                    const ch = str.charAt(i);
+                    out += baseTS.has(ch) ? baseTS.get(ch) : ch;
+                    i++;
+                }
+            }
+            return out;
+        };
+        // 1) TWVariantsRevPhrases 優先於 baseTS (TSPhrases/TSCharacters)
+        for (let [twPhrase, tVal] of twPhrasesMap) {
+            if (!lockedKeys.has(twPhrase)) {
+                finalDict.set(twPhrase, applyBaseTS(tVal));
+            }
+        }
+        // 2) TWVariantsRev 單字反向映射優先於 TSCharacters (如 顎->齶->腭、鯰->鮎->鲇、著->着、么->幺)
         for (let [twChar, genericChar] of variantMap) {
-            if (!finalDict.has(twChar)) {
-                if (finalDict.has(genericChar)) {
-                    finalDict.set(twChar, finalDict.get(genericChar));
-                } else {
-                    finalDict.set(twChar, genericChar);
+            if (twChar !== genericChar && !lockedKeys.has(twChar)) {
+                finalDict.set(twChar, baseTS.has(genericChar) ? baseTS.get(genericChar) : genericChar);
+            }
+        }
+        // 3) 多字 TSPhrases 若含 TW 異體字，衍生 TW 拼法鍵 (如 慰藉著、藉著、壺裡乾坤、麵坏兒、么麼小丑)
+        if (twFwdMap.size > 0) {
+            for (let [k, v] of baseTS) {
+                if (k.length < 2) continue;
+                let hasTw = false;
+                let tk = "";
+                for (let idx = 0; idx < k.length; idx++) {
+                    const c = k.charAt(idx);
+                    if (twFwdMap.has(c)) {
+                        tk += twFwdMap.get(c);
+                        hasTw = true;
+                    } else {
+                        tk += c;
+                    }
+                }
+                if (hasTw && !finalDict.has(tk)) {
+                    finalDict.set(tk, exceptionMap.has(tk) ? exceptionMap.get(tk) : v);
                 }
             }
         }
