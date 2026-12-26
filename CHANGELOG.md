@@ -2,6 +2,8 @@
 
 所有關於 OpenCC for EmEditor 巨集的重大變更與更新都會記錄於此文件中。
 
+* **v0.46.3（2026/12/26｜Antigravity 代筆）**：最佳化 `checkPhraseLogic`（改用 `charCodeAt` 逐字比對與預建 `Uint8Array` 邊界查表，避免 `substring` 配置）；同步官方 `BYVoid/OpenCC` 詞庫至 `342cfd2`（`STPhrases`／`TWPhrases`／`TWPhrasesRev`）；補回 `T2S.jsee` UTF-8 BOM 並移除 E 區冗餘 `這么 → 這么` 規則。
+
 ## [v0.46.2] - TW2S 對齊 OpenCC（TWVariantsRev 優先序與 TWVariantsRevPhrases） 2026-12-26
 
 * **修正：TW2S 台灣異體字反向轉換對齊官方 OpenCC**

@@ -4,7 +4,7 @@
 #icon="S2TWP.ico"
 
 /**
- * Project: OpenCC for EmEditor Macro v0.46.2
+ * Project: OpenCC for EmEditor Macro v0.46.3
  * Author: skyuns (https://github.com/skyuns/EmEditor-OpenCC-Macro 備援: https://gitcode.com/skyuns/EmEditor-OpenCC-Macro)
  * This macro provides foundational conversion based on the OpenCC core lexicon. Note that results may vary from the official implementation.
  * Data Source: OpenCC (https://github.com/BYVoid/OpenCC)
@@ -28,7 +28,7 @@ const Ctrl_Action = "Use_Jieba"; // Ctrl 鍵偵測行為設定 ("Simulator_MODE"
 const isSegmentDisplay = (shell.GetKeyState(0x14) & 1); // 結巴分詞顯示開關 (使用 Caps Lock 作為實體開關)
 const HMM_Word_limit = 50; // HMM 模型啟動上限字數
 
-// --- [區塊 A：大陸用語 -> 台灣用語 (TWPhrases.txt) 更新至 2026-12-25] ---
+// --- [區塊 A：大陸用語 -> 台灣用語 (TWPhrases.txt) 更新至 2026-12-26] ---
 const rawPhraseData = `
 # Open Chinese Convert (OpenCC) Dictionary
 # File: TWPhrases.txt
@@ -74,6 +74,8 @@ U盤	隨身碟
 交互式	互動式
 亨德爾	韓德爾
 亮氨酸	白胺酸 亮胺酸
+# BYVoid/OpenCC/issues/1313
+人事檔案	人事檔案
 人工智能	人工智慧
 他汀類	史他汀類
 仙童半導體	快捷半導體
@@ -513,6 +515,8 @@ U盤	隨身碟
 模擬	模擬 類比
 模擬電子	類比電子
 模擬電路	類比電路
+# BYVoid/OpenCC/issues/1313
+檔案館	檔案館
 權限	許可權
 欣德米特	興德密特
 歐拉	尤拉
@@ -522,6 +526,8 @@ U盤	隨身碟
 正當程序	正當程序
 正電子	正子
 正電子發射計算機斷層	正子斷層造影
+# BYVoid/OpenCC/issues/1313
+歷史檔案	歷史檔案
 死機	宕機
 殭屍進程	殭屍行程
 殺毒	防毒
@@ -591,9 +597,11 @@ U盤	隨身碟
 界面	介面
 異亮氨酸	異白胺酸 異亮胺酸
 異步	非同步
+# BYVoid/OpenCC/issues/1313
+病歷檔案	病歷檔案
 癡呆症	失智症
 登錄	登入
-發佈	釋出
+發佈	發佈 釋出
 發送	傳送
 白細胞	白血球
 的士	計程車
@@ -922,6 +930,7 @@ U盤	隨身碟
 驅動程序	驅動程式
 高性能計算	高效能運算
 高清	高畫質
+高清晰	高清晰
 高端	高階 進階
 高級	高級 高階 進階
 高級搜索	進階搜尋
@@ -2718,45 +2727,60 @@ const doConvert = (srcText) => {
             isOneToManyArr[targetOneToManyList.charCodeAt(k)] = 1;
         }
 
+// 預建邊界字元查表（O(1) charCode 檢查，避免每次配置字串）
+const __phraseBarrierTbl = new Uint8Array(65536);
+{
+    const __bs = "。。.，,！!？?；;…\n\r";
+    for (let __bi = 0; __bi < __bs.length; __bi++) __phraseBarrierTbl[__bs.charCodeAt(__bi)] = 1;
+}
+const __plSegOff = (typeof isSegmentDisplay !== "undefined" && isSegmentDisplay);
+const __plEnabled = !__plSegOff && (effectiveContextLogic || effectiveContextLogic_T2S);
+
 // PhraseLogic 檢查邏輯
 const checkPhraseLogic = (idx) => {
-    if (typeof isSegmentDisplay !== "undefined" && isSegmentDisplay) return false;
-    if (!effectiveContextLogic && !effectiveContextLogic_T2S) return false;
+    if (!__plEnabled) return false;
 
     let firstCode = srcText.charCodeAt(idx);
     let node = rootNodes[firstCode];
-    if (!node || !node.phraseRules) return false;
+    if (!node) return false;
+    let rules = node.phraseRules;
+    if (!rules) return false;
 
     let maxKeyLen = 0;
     let matchedRule = null;
 
-    for (let i = 0; i < node.phraseRules.length; i++) {
-        let rule = node.phraseRules[i];
-        if (idx + rule.keyLen <= textLen && srcText.substring(idx, idx + rule.keyLen) === rule.key) {
-            if (rule.keyLen > maxKeyLen) { maxKeyLen = rule.keyLen; matchedRule = rule; }
+    for (let ri = 0, rlen = rules.length; ri < rlen; ri++) {
+        let rule = rules[ri];
+        let klen = rule.keyLen;
+        if (klen > maxKeyLen && idx + klen <= textLen) {
+            let key = rule.key;
+            let ok = true;
+            for (let ki = 1; ki < klen; ki++) {
+                if (srcText.charCodeAt(idx + ki) !== key.charCodeAt(ki)) { ok = false; break; }
+            }
+            if (ok) { maxKeyLen = klen; matchedRule = rule; }
         }
     }
     if (matchedRule === null) return false;
 
-    const barriers = "。。.，,！!？?；;…\n\r";
+    let barActive = matchedRule.barrierActive;
+    let winSize = matchedRule.winSize;
 
     // 向左計算視窗
     let leftStart = idx;
     let scanLeftCount = 0;
-    while (leftStart > 0 && scanLeftCount < matchedRule.winSize) {
-        let leftChar = srcText.charAt(leftStart - 1);
-        if (matchedRule.barrierActive && barriers.indexOf(leftChar) !== -1) break;
+    while (leftStart > 0 && scanLeftCount < winSize) {
+        if (barActive && __phraseBarrierTbl[srcText.charCodeAt(leftStart - 1)]) break;
         leftStart--;
         scanLeftCount++;
     }
     let leftWindow = srcText.substring(leftStart, idx);
 
     // 向右計算視窗
-    let rightEndLimit = Math.min(textLen, idx + maxKeyLen + matchedRule.winSize);
+    let rightEndLimit = Math.min(textLen, idx + maxKeyLen + winSize);
     let rightScanEnd = idx + maxKeyLen;
     while (rightScanEnd < rightEndLimit) {
-        let rightChar = srcText.charAt(rightScanEnd);
-        if (matchedRule.barrierActive && barriers.indexOf(rightChar) !== -1) break;
+        if (barActive && __phraseBarrierTbl[srcText.charCodeAt(rightScanEnd)]) break;
         rightScanEnd++;
     }
     let rightWindow = srcText.substring(idx + maxKeyLen, rightScanEnd);

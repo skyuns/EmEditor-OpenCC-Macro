@@ -1,10 +1,10 @@
-#language = "V8"
+﻿#language = "V8"
 #title = "", 1028, "", 2052, "T2S", 1033
 #tooltip = "Traditional to Simplified Chinese", 1033, "繁转简", 2052, "繁轉簡", 1028
 #icon="T2S.ico"
 
 /**
- * Project: OpenCC for EmEditor Macro v0.46.2
+ * Project: OpenCC for EmEditor Macro v0.46.3
  * Author: skyuns (https://github.com/skyuns/EmEditor-OpenCC-Macro 備援: https://gitcode.com/skyuns/EmEditor-OpenCC-Macro)
  * This macro provides foundational conversion based on the OpenCC core lexicon. Note that results may vary from the official implementation.
  * Data Source: OpenCC (https://github.com/BYVoid/OpenCC)
@@ -5681,7 +5681,6 @@ const rawExceptionData = `
 甚么	甚么
 要么	要么
 这么	这么
-這么	這么
 那么	那么
 `;
 
@@ -8650,45 +8649,60 @@ const doConvert = (srcText) => {
             isOneToManyArr[targetOneToManyList.charCodeAt(k)] = 1;
         }
 
+// 預建邊界字元查表（O(1) charCode 檢查，避免每次配置字串）
+const __phraseBarrierTbl = new Uint8Array(65536);
+{
+    const __bs = "。。.，,！!？?；;…\n\r";
+    for (let __bi = 0; __bi < __bs.length; __bi++) __phraseBarrierTbl[__bs.charCodeAt(__bi)] = 1;
+}
+const __plSegOff = (typeof isSegmentDisplay !== "undefined" && isSegmentDisplay);
+const __plEnabled = !__plSegOff && (effectiveContextLogic || effectiveContextLogic_T2S);
+
 // PhraseLogic 檢查邏輯
 const checkPhraseLogic = (idx) => {
-    if (typeof isSegmentDisplay !== "undefined" && isSegmentDisplay) return false;
-    if (!effectiveContextLogic && !effectiveContextLogic_T2S) return false;
+    if (!__plEnabled) return false;
 
     let firstCode = srcText.charCodeAt(idx);
     let node = rootNodes[firstCode];
-    if (!node || !node.phraseRules) return false;
+    if (!node) return false;
+    let rules = node.phraseRules;
+    if (!rules) return false;
 
     let maxKeyLen = 0;
     let matchedRule = null;
 
-    for (let i = 0; i < node.phraseRules.length; i++) {
-        let rule = node.phraseRules[i];
-        if (idx + rule.keyLen <= textLen && srcText.substring(idx, idx + rule.keyLen) === rule.key) {
-            if (rule.keyLen > maxKeyLen) { maxKeyLen = rule.keyLen; matchedRule = rule; }
+    for (let ri = 0, rlen = rules.length; ri < rlen; ri++) {
+        let rule = rules[ri];
+        let klen = rule.keyLen;
+        if (klen > maxKeyLen && idx + klen <= textLen) {
+            let key = rule.key;
+            let ok = true;
+            for (let ki = 1; ki < klen; ki++) {
+                if (srcText.charCodeAt(idx + ki) !== key.charCodeAt(ki)) { ok = false; break; }
+            }
+            if (ok) { maxKeyLen = klen; matchedRule = rule; }
         }
     }
     if (matchedRule === null) return false;
 
-    const barriers = "。。.，,！!？?；;…\n\r";
+    let barActive = matchedRule.barrierActive;
+    let winSize = matchedRule.winSize;
 
     // 向左計算視窗
     let leftStart = idx;
     let scanLeftCount = 0;
-    while (leftStart > 0 && scanLeftCount < matchedRule.winSize) {
-        let leftChar = srcText.charAt(leftStart - 1);
-        if (matchedRule.barrierActive && barriers.indexOf(leftChar) !== -1) break;
+    while (leftStart > 0 && scanLeftCount < winSize) {
+        if (barActive && __phraseBarrierTbl[srcText.charCodeAt(leftStart - 1)]) break;
         leftStart--;
         scanLeftCount++;
     }
     let leftWindow = srcText.substring(leftStart, idx);
 
     // 向右計算視窗
-    let rightEndLimit = Math.min(textLen, idx + maxKeyLen + matchedRule.winSize);
+    let rightEndLimit = Math.min(textLen, idx + maxKeyLen + winSize);
     let rightScanEnd = idx + maxKeyLen;
     while (rightScanEnd < rightEndLimit) {
-        let rightChar = srcText.charAt(rightScanEnd);
-        if (matchedRule.barrierActive && barriers.indexOf(rightChar) !== -1) break;
+        if (barActive && __phraseBarrierTbl[srcText.charCodeAt(rightScanEnd)]) break;
         rightScanEnd++;
     }
     let rightWindow = srcText.substring(idx + maxKeyLen, rightScanEnd);
